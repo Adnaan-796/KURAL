@@ -9,6 +9,7 @@ body{font-family:sans-serif;padding:20px;text-align:center;max-width:600px;margi
 .step{display:none}.step.show{display:block}
 button{font-size:20px;padding:14px 22px;border-radius:12px;border:none;background:#1a56db;color:#fff;margin:6px}
 button.alt{background:#666}
+button:disabled{opacity:.5}
 .mic{font-size:40px;width:110px;height:110px;border-radius:50%}
 .mic.on{background:#d92d20}
 textarea,input{font-size:20px;width:100%;box-sizing:border-box;padding:12px;border:2px solid #ddd;border-radius:10px;margin:6px 0}
@@ -16,6 +17,8 @@ textarea,input{font-size:20px;width:100%;box-sizing:border-box;padding:12px;bord
 .row button{margin:0;padding:10px 14px;font-size:24px}
 #status{color:#555;min-height:24px;margin:8px}
 #letter{white-space:pre-wrap;text-align:left;font-size:18px;border:2px solid #ddd;border-radius:12px;padding:16px;line-height:1.7}
+details{margin-top:40px;font-size:14px;color:#555}
+details button{font-size:14px;padding:8px 14px}
 @media print{body *{visibility:hidden}#letter,#letter *{visibility:visible}#letter{position:absolute;left:0;top:0;border:none}}
 </style>
 </head>
@@ -50,9 +53,22 @@ textarea,input{font-size:20px;width:100%;box-sizing:border-box;padding:12px;bord
   <button class="alt" id="again">புதியது · New</button>
 </div>
 
+<details>
+  <summary>🔑 AI key (optional)</summary>
+  <p>Paste a free Gemini API key to get formal Tamil wording. Without it, a basic template is used. The key stays in this browser only.</p>
+  <input id="key" type="password" placeholder="Gemini API key">
+  <button id="savekey">Save key</button>
+</details>
+
 <script>
 const $=id=>document.getElementById(id);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const MODELS=['gemini-2.5-flash','gemini-3.5-flash','gemini-2.5-flash-lite'];
+
+function getKey(){try{return localStorage.getItem('kural_key')||''}catch(e){return ''}}
+function setKey(k){try{localStorage.setItem('kural_key',k)}catch(e){}}
+$('key').value=getKey();
+$('savekey').onclick=()=>{setKey($('key').value.trim());$('status').textContent='Key saved.';};
 
 function show(n){
   document.querySelectorAll('.step').forEach(s=>s.classList.remove('show'));
@@ -94,6 +110,38 @@ function toYou(t){
   t=t.replace(/[.?!\s]+$/,'');
   return t.replace(/எங்க/g,'உங்க').replace(/நாங்க/g,'நீங்க');
 }
+
+async function aiBody(problem,name,place,since){
+  const key=getKey();
+  if(!key)return null;
+  const prompt=
+'You write formal petitions for people in Tamil Nadu who cannot write formal Tamil.\n'+
+'The speaker said this in casual spoken Tamil (it may have speech-recognition mistakes):\n"'+problem+'"\n'+
+'Name: '+name+'\nPlace: '+place+'\nDuration: '+since+'\n\n'+
+'Write ONLY the body paragraph of the petition in formal written Tamil, in first person plural or singular as fits, 3 to 4 sentences. '+
+'Describe the problem, how long it has lasted, the difficulty it causes, and politely request quick action. '+
+'Do not add a greeting, subject line, closing or signature. Do not invent any facts, numbers or names that are not given. '+
+'Output plain Tamil text only, no markdown, no English.';
+  for(const m of MODELS){
+    try{
+      const res=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','x-goog-api-key':key},
+        body:JSON.stringify({
+          contents:[{parts:[{text:prompt}]}],
+          generationConfig:{temperature:0.3,maxOutputTokens:1500}
+        })
+      });
+      if(!res.ok)continue;
+      const data=await res.json();
+      const parts=(data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts)||[];
+      const txt=parts.map(p=>p.text||'').join('').trim();
+      if(txt)return txt;
+    }catch(e){}
+  }
+  return null;
+}
+
 $('m1').onclick=()=>listen($('m1'),$('problem'));
 document.querySelectorAll('.mic2').forEach(b=>{
   b.onclick=()=>listen(b,b.previousElementSibling);
@@ -110,22 +158,31 @@ $('n1').onclick=()=>{
 $('yes').onclick=()=>{show(3);speak('உங்கள் பெயர், ஊர், எத்தனை நாளாக என்று சொல்லுங்கள்.');};
 $('no').onclick=()=>show(1);
 
-$('make').onclick=()=>{
+$('make').onclick=async()=>{
   const name=$('name').value.trim(),place=$('place').value.trim(),since=$('since').value.trim();
   if(!name||!place||!since){$('status').textContent='Please fill all three.';return;}
   const problem=$('problem').value.trim();
   const d=dept(problem);
   const date=new Date().toLocaleDateString('ta-IN');
+  const btn=$('make');
+  btn.disabled=true;
+  $('status').textContent='யோசிக்கிறேன்... Thinking';
+  const ai=await aiBody(problem,name,place,since);
+  btn.disabled=false;
+  const body=ai||
+    ('மேற்கண்ட பொருள் குறித்து, எங்கள் பகுதியில் பின்வரும் பிரச்சனை நீடித்து வருகிறது (காலம்: '+since+') என்று தங்களுக்குப் பணிவுடன் தெரிவித்துக் கொள்கிறேன்:\n\n"'+problem+'"\n\nஇதனால் நாங்கள் மிகவும் சிரமப்படுகிறோம். எனவே, இப்பிரச்சனையை விரைந்து தீர்த்து வைக்குமாறு தங்களை அன்புடன் கேட்டுக்கொள்கிறேன்.');
   const letter=
 'அனுப்புநர்:\n'+name+'\n'+place+'\n\n'+
 'பெறுநர்:\n'+d[0]+' அவர்கள்,\n'+place+'.\n\n'+
 'ஐயா / அம்மா,\n\n'+
 'பொருள்: '+d[1]+'\n\n'+
-'மேற்கண்ட பொருள் குறித்து, எங்கள் பகுதியில் பின்வரும் பிரச்சனை நீடித்து வருகிறது (காலம்: '+since+') என்று தங்களுக்குப் பணிவுடன் தெரிவித்துக் கொள்கிறேன்:\n\n"'+problem+'"\n\n'+
+body+'\n\n'+
+'நன்றி.\n\n'+
 'இடம்: '+place+'\nநாள்: '+date+'\n\n'+
 'இப்படிக்கு,\n'+name;
   $('letter').textContent=letter;
   show(4);
+  $('status').textContent=ai?'AI wording used':'Basic template used (no AI key or AI unavailable)';
   speak('உங்கள் மனு தயார்.');
 };
 $('print').onclick=()=>window.print();
