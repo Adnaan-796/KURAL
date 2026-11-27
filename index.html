@@ -5,56 +5,129 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kural</title>
 <style>
-body{font-family:sans-serif;text-align:center;padding:24px;margin:0}
-#mic{font-size:48px;width:140px;height:140px;border-radius:50%;border:none;background:#1a56db;color:#fff;margin:24px 0}
-#mic.on{background:#d92d20}
-#status{font-size:20px;color:#555;min-height:28px}
-#text{font-size:24px;margin-top:20px;padding:16px;border:2px solid #ddd;border-radius:12px;min-height:60px}
+body{font-family:sans-serif;padding:20px;text-align:center;max-width:600px;margin:auto}
+.step{display:none}.step.show{display:block}
+button{font-size:20px;padding:14px 22px;border-radius:12px;border:none;background:#1a56db;color:#fff;margin:6px}
+button.alt{background:#666}
+.mic{font-size:40px;width:110px;height:110px;border-radius:50%}
+.mic.on{background:#d92d20}
+textarea,input{font-size:20px;width:100%;box-sizing:border-box;padding:12px;border:2px solid #ddd;border-radius:10px;margin:6px 0}
+.row{display:flex;gap:8px;align-items:center}
+.row button{margin:0;padding:10px 14px;font-size:24px}
+#status{color:#555;min-height:24px;margin:8px}
+#letter{white-space:pre-wrap;text-align:left;font-size:18px;border:2px solid #ddd;border-radius:12px;padding:16px;line-height:1.7}
+@media print{body *{visibility:hidden}#letter,#letter *{visibility:visible}#letter{position:absolute;left:0;top:0;border:none}}
 </style>
 </head>
 <body>
 <h1>குரல் · Kural</h1>
-<p>Tap the mic and tell your problem in Tamil.</p>
-<button id="mic">🎤</button>
-<div id="status">Ready</div>
-<div id="text"></div>
-<script>
-const mic=document.getElementById('mic');
-const status=document.getElementById('status');
-const text=document.getElementById('text');
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let listening=false, failed=false;
+<div id="status"></div>
 
+<div class="step show" id="s1">
+  <p>உங்கள் பிரச்சனையைச் சொல்லுங்கள்<br><small>Tell your problem (or type it)</small></p>
+  <button class="mic" id="m1">🎤</button>
+  <textarea id="problem" rows="3" placeholder="உங்கள் பிரச்சனை..."></textarea>
+  <button id="n1">அடுத்து · Next</button>
+</div>
+
+<div class="step" id="s2">
+  <p id="echo" style="font-size:22px"></p>
+  <button id="yes">ஆமாம் · Yes</button>
+  <button class="alt" id="no">இல்லை · No</button>
+</div>
+
+<div class="step" id="s3">
+  <p>சில விவரங்கள்<br><small>A few details</small></p>
+  <div class="row"><input id="name" placeholder="பெயர் · Name"><button class="mic2">🎤</button></div>
+  <div class="row"><input id="place" placeholder="ஊர் / தெரு · Village or street"><button class="mic2">🎤</button></div>
+  <div class="row"><input id="since" placeholder="எத்தனை நாளாக · Since when"><button class="mic2">🎤</button></div>
+  <button id="make">மனு எழுது · Write petition</button>
+</div>
+
+<div class="step" id="s4">
+  <div id="letter"></div>
+  <button id="print">PDF சேமி · Save as PDF</button>
+  <button class="alt" id="again">புதியது · New</button>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+function show(n){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('show'));
+  $('s'+n).classList.add('show');
+  $('status').textContent='';
+}
 function speak(t){
-  if(!t) return;
+  speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(t);
   u.lang='ta-IN';
   speechSynthesis.speak(u);
 }
-
-if(!SR){
-  status.textContent='Please open this page in Chrome.';
-}else{
-  const rec=new SR();
-  rec.lang='ta-IN';
-  rec.interimResults=true;
-  rec.onstart=()=>{listening=true;failed=false;mic.classList.add('on');status.textContent='Listening...';};
-  rec.onresult=e=>{
+function listen(btn,field){
+  if(!SR){$('status').textContent='Please open this page in Chrome.';return;}
+  const r=new SR();
+  let err=false;
+  r.lang='ta-IN';
+  r.interimResults=true;
+  r.onstart=()=>{btn.classList.add('on');$('status').textContent='கேட்கிறேன்... Listening';};
+  r.onresult=e=>{
     let t='';
-    for(let i=0;i<e.results.length;i++) t+=e.results[i][0].transcript;
-    text.textContent=t;
+    for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;
+    field.value=t;
   };
-  rec.onerror=e=>{failed=true;status.textContent='Error: '+e.error;};
-  rec.onend=()=>{
-    listening=false;
-    mic.classList.remove('on');
-    if(!failed){status.textContent='Done. Tap the mic to try again.';speak(text.textContent);}
-  };
-  mic.onclick=()=>{
-    if(listening){rec.stop();}
-    else{text.textContent='';rec.start();}
-  };
+  r.onerror=e=>{err=true;$('status').textContent='Error: '+e.error+'. You can type instead.';};
+  r.onend=()=>{btn.classList.remove('on');if(!err)$('status').textContent='';};
+  r.start();
 }
+function dept(t){
+  t=t.toLowerCase();
+  if(/தண்ணீ|தண்ணி|குடிநீர்|water/.test(t))return['குடிநீர் வாரிய அலுவலர்','குடிநீர் விநியோகம் தொடர்பான கோரிக்கை மனு'];
+  if(/ரேஷன்|ration|அட்டை/.test(t))return['வட்ட வழங்கல் அலுவலர்','ரேஷன் அட்டை தொடர்பான கோரிக்கை மனு'];
+  if(/ஓய்வூதிய|பென்ஷன்|pension/.test(t))return['மாவட்ட சமூக நல அலுவலர்','ஓய்வூதியம் தொடர்பான கோரிக்கை மனு'];
+  if(/மின்|கரண்ட்|current|eb|light/.test(t))return['மின்வாரிய உதவி செயற்பொறியாளர்','மின் வசதி தொடர்பான கோரிக்கை மனு'];
+  if(/சாலை|ரோடு|road/.test(t))return['நெடுஞ்சாலை / ஊராட்சி அலுவலர்','சாலை வசதி தொடர்பான கோரிக்கை மனு'];
+  return['சம்பந்தப்பட்ட துறை அலுவலர்','புகார் மனு'];
+}
+
+$('m1').onclick=()=>listen($('m1'),$('problem'));
+document.querySelectorAll('.mic2').forEach(b=>{
+  b.onclick=()=>listen(b,b.previousElementSibling);
+});
+
+$('n1').onclick=()=>{
+  const p=$('problem').value.trim();
+  if(!p){$('status').textContent='Please say or type your problem.';return;}
+  $('echo').textContent='உங்கள் பிரச்சனை: '+p+'. சரியா?';
+  show(2);
+  speak('உங்கள் பிரச்சனை. '+p+'. சரியா?');
+};
+$('yes').onclick=()=>{show(3);speak('உங்கள் பெயர், ஊர், எத்தனை நாளாக என்று சொல்லுங்கள்.');};
+$('no').onclick=()=>show(1);
+
+$('make').onclick=()=>{
+  const name=$('name').value.trim(),place=$('place').value.trim(),since=$('since').value.trim();
+  if(!name||!place||!since){$('status').textContent='Please fill all three.';return;}
+  const problem=$('problem').value.trim();
+  const d=dept(problem);
+  const date=new Date().toLocaleDateString('ta-IN');
+  const letter=
+'அனுப்புநர்:\n'+name+'\n'+place+'\n\n'+
+'பெறுநர்:\n'+d[0]+' அவர்கள்,\n'+place+'.\n\n'+
+'ஐயா / அம்மா,\n\n'+
+'பொருள்: '+d[1]+'\n\n'+
+'மேற்கண்ட பொருள் குறித்து, எங்கள் பகுதியில் பின்வரும் பிரச்சனை '+since+' முதல் உள்ளது என்று தங்களுக்குப் பணிவுடன் தெரிவித்துக் கொள்கிறேன்:\n\n"'+problem+'"\n\n'+
+'இதனால் நாங்கள் மிகவும் சிரமப்படுகிறோம். எனவே, இப்பிரச்சனையை விரைந்து தீர்த்து வைக்குமாறு தங்களை அன்புடன் கேட்டுக்கொள்கிறேன்.\n\n'+
+'நன்றி.\n\n'+
+'இடம்: '+place+'\nநாள்: '+date+'\n\n'+
+'இப்படிக்கு,\n'+name;
+  $('letter').textContent=letter;
+  show(4);
+  speak('உங்கள் மனு தயார்.');
+};
+$('print').onclick=()=>window.print();
+$('again').onclick=()=>location.reload();
 </script>
 </body>
 </html>
