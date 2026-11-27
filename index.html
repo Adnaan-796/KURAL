@@ -1,8 +1,60 @@
 <!DOCTYPE html>
-<html>
-<head><meta charset="UTF-8"><title>Kural</title></head>
-<body style="font-family:sans-serif;text-align:center;margin-top:80px">
-  <h1>Kural</h1>
-  <p>Voice petition writer. Coming soon.</p>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kural</title>
+<style>
+body{font-family:sans-serif;text-align:center;padding:24px;margin:0}
+#mic{font-size:48px;width:140px;height:140px;border-radius:50%;border:none;background:#1a56db;color:#fff;margin:24px 0}
+#mic.on{background:#d92d20}
+#status{font-size:20px;color:#555;min-height:28px}
+#text{font-size:24px;margin-top:20px;padding:16px;border:2px solid #ddd;border-radius:12px;min-height:60px}
+</style>
+</head>
+<body>
+<h1>குரல் · Kural</h1>
+<p>Tap the mic and tell your problem in Tamil.</p>
+<button id="mic">🎤</button>
+<div id="status">Ready</div>
+<div id="text"></div>
+<script>
+const mic=document.getElementById('mic');
+const status=document.getElementById('status');
+const text=document.getElementById('text');
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let listening=false, failed=false;
+
+function speak(t){
+  if(!t) return;
+  const u=new SpeechSynthesisUtterance(t);
+  u.lang='ta-IN';
+  speechSynthesis.speak(u);
+}
+
+if(!SR){
+  status.textContent='Please open this page in Chrome.';
+}else{
+  const rec=new SR();
+  rec.lang='ta-IN';
+  rec.interimResults=true;
+  rec.onstart=()=>{listening=true;failed=false;mic.classList.add('on');status.textContent='Listening...';};
+  rec.onresult=e=>{
+    let t='';
+    for(let i=0;i<e.results.length;i++) t+=e.results[i][0].transcript;
+    text.textContent=t;
+  };
+  rec.onerror=e=>{failed=true;status.textContent='Error: '+e.error;};
+  rec.onend=()=>{
+    listening=false;
+    mic.classList.remove('on');
+    if(!failed){status.textContent='Done. Tap the mic to try again.';speak(text.textContent);}
+  };
+  mic.onclick=()=>{
+    if(listening){rec.stop();}
+    else{text.textContent='';rec.start();}
+  };
+}
+</script>
 </body>
 </html>
