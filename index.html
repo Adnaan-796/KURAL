@@ -90,7 +90,10 @@ function dept(t){
   if(/சாலை|ரோடு|road/.test(t))return['நெடுஞ்சாலை / ஊராட்சி அலுவலர்','சாலை வசதி தொடர்பான கோரிக்கை மனு'];
   return['சம்பந்தப்பட்ட துறை அலுவலர்','புகார் மனு'];
 }
-
+function toYou(t){
+  t=t.replace(/[.?!\s]+$/,'');
+  return t.replace(/எங்க/g,'உங்க').replace(/நாங்க/g,'நீங்க');
+}
 $('m1').onclick=()=>listen($('m1'),$('problem'));
 document.querySelectorAll('.mic2').forEach(b=>{
   b.onclick=()=>listen(b,b.previousElementSibling);
@@ -99,9 +102,10 @@ document.querySelectorAll('.mic2').forEach(b=>{
 $('n1').onclick=()=>{
   const p=$('problem').value.trim();
   if(!p){$('status').textContent='Please say or type your problem.';return;}
-  $('echo').textContent='உங்கள் பிரச்சனை: '+p+'. சரியா?';
+  const e=toYou(p);
+  $('echo').textContent='உங்கள் பிரச்சனை: '+e+'. சரியா?';
   show(2);
-  speak('உங்கள் பிரச்சனை. '+p+'. சரியா?');
+  speak('உங்கள் பிரச்சனை. '+e+'. சரியா?');
 };
 $('yes').onclick=()=>{show(3);speak('உங்கள் பெயர், ஊர், எத்தனை நாளாக என்று சொல்லுங்கள்.');};
 $('no').onclick=()=>show(1);
