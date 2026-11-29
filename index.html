@@ -470,7 +470,7 @@ async function askConfirmed(prompt,say,input,id){
   while(id===runId){
     const v=await ask(prompt,input,id);
     if(!v||id!==runId)return null;
-    const yn=await askYesNo(say(v)+' '+L().ok,id);
+    const yn=await askYesNo(say(clean(v))+' '+L().ok,id);
     if(id!==runId)return null;
     if(yn===false)continue;
     return v;
