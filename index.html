@@ -43,7 +43,11 @@ textarea:focus,input:focus{outline:none;border-color:var(--p)}
 .row{display:flex;gap:8px;align-items:center}
 .row input{margin:6px 0}
 .row button{margin:0;padding:0;width:54px;height:54px;font-size:26px;flex:none;border-radius:50%}
-.yn button{min-width:130px}
+#pad{margin:8px 0}
+#padnum{font-size:30px;font-weight:bold;letter-spacing:3px;min-height:46px;background:var(--mint);border-radius:16px;padding:8px;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:0 auto 8px}
+.grid button{margin:0;padding:14px 0;font-size:26px}
+  .yn button{min-width:130px}
 #letter{white-space:pre-wrap;text-align:left;font-size:18px;background:#FFFDF8;border:2px dashed #E7C9A3;border-radius:18px;padding:18px;line-height:1.75}
 details{margin-top:26px;font-size:14px;color:#7C5A3A}
 details summary{cursor:pointer}
@@ -104,6 +108,16 @@ details button{font-size:15px;padding:9px 18px;box-shadow:none}
     <div class="row"><input id="name" data-ph="phName"><button class="mic2">🎤</button></div>
     <div class="row"><input id="place" data-ph="phPlace"><button class="mic2">🎤</button></div>
     <div class="row"><input id="phone" type="tel" inputmode="numeric" data-ph="phPhone"><button class="mic2">🎤</button></div>
+    <div id="pad" style="display:none">
+  <div id="padnum"></div>
+  <div class="grid">
+    <button class="k" data-k="1">1</button><button class="k" data-k="2">2</button><button class="k" data-k="3">3</button>
+    <button class="k" data-k="4">4</button><button class="k" data-k="5">5</button><button class="k" data-k="6">6</button>
+    <button class="k" data-k="7">7</button><button class="k" data-k="8">8</button><button class="k" data-k="9">9</button>
+    <button class="k soft" data-k="b">⌫</button><button class="k" data-k="0">0</button><button class="k teal" data-k="ok">✔</button>
+  </div>
+  <button class="soft" id="padskip">⏭ Skip · தவிர் · छोड़ें</button>
+</div>
     <button id="make" data-t="make"></button>
   </div>
 
