@@ -613,5 +613,35 @@ $('again').onclick=()=>location.reload();
 $('lang').value=cur;
 applyLang();
 </script>
+<script>
+(function(){
+  var ind=document.getElementById('ind');
+  var b=document.createElement('div');
+  b.id='speakbubble';
+  b.style.cssText='display:none;margin:0 auto 10px;width:max-content;max-width:100%;background:#E11D48;color:#fff;font-size:22px;font-weight:bold;padding:10px 22px;border-radius:30px;animation:blink 1s infinite';
+  ind.insertAdjacentElement('afterend',b);
+  var st=document.createElement('style');
+  st.textContent='@keyframes blink{50%{opacity:.55}}';
+  document.head.appendChild(st);
+  var T={ta:'🎙️ இப்போது பேசுங்கள்',hi:'🎙️ अब बोलिए',en:'🎙️ Please speak now'};
+  new MutationObserver(function(){
+    var on=ind.classList.contains('on');
+    b.textContent=T[document.documentElement.lang]||T.en;
+    b.style.display=on?'block':'none';
+  }).observe(ind,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+<script>
+LANGS.ta.ui.phPlace='பகுதி · Locality';
+LANGS.ta.qPlace='உங்கள் பகுதியின் பெயர் என்ன?';
+LANGS.ta.sPlace=function(v){return 'உங்கள் பகுதி '+v+'.';};
+LANGS.hi.ui.phPlace='इलाका · Locality';
+LANGS.hi.qPlace='आपके इलाके का नाम क्या है?';
+LANGS.hi.sPlace=function(v){return 'आपका इलाका '+v+' है।';};
+LANGS.en.ui.phPlace='Locality';
+LANGS.en.qPlace='What is your locality?';
+LANGS.en.sPlace=function(v){return 'Your locality is '+v+'.';};
+applyLang();
+</script>
 </body>
 </html>
