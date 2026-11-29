@@ -9,8 +9,9 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:'Nirmala UI','Noto Sans Tamil','Noto Sans Devanagari',system-ui,sans-serif;background:linear-gradient(180deg,#FFE0BD 0%,var(--bg) 45%);color:var(--ink);min-height:100vh;text-align:center}
 .wrap{max-width:560px;margin:auto;padding:18px 16px 40px}
-.lang{margin-bottom:8px}
-.lang select{font-family:inherit;font-size:18px;font-weight:bold;padding:8px 16px;border-radius:30px;border:3px solid var(--soft);background:#fff;color:var(--p2)}
+.lang{margin-bottom:14px}
+.lang label{display:block;font-size:18px;font-weight:bold;color:var(--p2);margin-bottom:8px}
+.lang select{font-family:inherit;font-size:24px;font-weight:bold;width:100%;max-width:380px;padding:14px 22px;border-radius:40px;border:4px solid var(--p);background:#fff;color:var(--p2);box-shadow:0 6px 16px rgba(234,88,12,.2);cursor:pointer}
 header .logo{font-size:44px}
 header h1{margin:4px 0 0;font-size:36px;color:var(--p2)}
 header p{margin:4px 0 14px;font-size:18px;color:#7C5A3A}
@@ -53,7 +54,8 @@ details button{font-size:15px;padding:9px 18px;box-shadow:none}
 <body>
 <div class="wrap">
 <div class="lang">
-  <select id="lang" aria-label="Language">
+  <label for="lang" data-t="langLabel"></label>
+  <select id="lang">
     <option value="ta">தமிழ் · Tamil</option>
     <option value="hi">हिन्दी · Hindi</option>
     <option value="en">English</option>
@@ -126,7 +128,7 @@ let curRec=null;
 // ---- languages: Tamil (default), Hindi, English ----
 const LANGS={
 ta:{rec:'ta-IN',v:'ta',ai:'Tamil',
- ui:{tag:'பேசுங்கள் · மனு தயார்',d1:'பிரச்சனை',d2:'உறுதி',d3:'விவரம்',d4:'மனு',
+ ui:{langLabel:'உங்கள் மனு எந்த மொழியில் வேண்டும்? மொழியைத் தேர்ந்தெடுக்கவும்',tag:'பேசுங்கள் · மனு தயார்',d1:'பிரச்சனை',d2:'உறுதி',d3:'விவரம்',d4:'மனு',
   h1:'தொடங்க கீழே தொடவும், பிறகு உங்கள் பிரச்சனையைச் சொல்லுங்கள்',start:'🎤 தொடங்கு · Start',ph1:'உங்கள் பிரச்சனை...',next:'அடுத்து · Next ➜',
   yes:'👍 ஆமாம் · Yes',no:'👎 இல்லை · No',h3:'சில விவரங்கள்',phName:'பெயர் · Name',phPlace:'ஊர் / தெரு · Village or street',phSince:'எத்தனை நாளாக · Since when',
   make:'✍️ மனு எழுது · Write petition',print:'📄 PDF சேமி · Save as PDF',again:'🔄 புதியது · New'},
@@ -148,7 +150,7 @@ ta:{rec:'ta-IN',v:'ta',ai:'Tamil',
  letter:(n,pl,d,dt,b)=>'அனுப்புநர்:\n'+n+'\n'+pl+'\n\nபெறுநர்:\n'+d[0]+' அவர்கள்,\n'+pl+'.\n\nஐயா / அம்மா,\n\nபொருள்: '+d[1]+'\n\n'+b+'\n\nநன்றி.\n\nஇடம்: '+pl+'\nநாள்: '+dt+'\n\nஇப்படிக்கு,\n'+n},
 
 hi:{rec:'hi-IN',v:'hi',ai:'Hindi',
- ui:{tag:'बोलिए · आवेदन तैयार',d1:'समस्या',d2:'पुष्टि',d3:'विवरण',d4:'आवेदन',
+ ui:{langLabel:'आपका आवेदन किस भाषा में चाहिए? भाषा चुनें',tag:'बोलिए · आवेदन तैयार',d1:'समस्या',d2:'पुष्टि',d3:'विवरण',d4:'आवेदन',
   h1:'शुरू करने के लिए नीचे दबाइए, फिर अपनी समस्या बताइए',start:'🎤 शुरू करें · Start',ph1:'आपकी समस्या...',next:'आगे · Next ➜',
   yes:'👍 हाँ · Yes',no:'👎 नहीं · No',h3:'कुछ विवरण',phName:'नाम · Name',phPlace:'गाँव / गली · Village or street',phSince:'कितने दिनों से · Since when',
   make:'✍️ आवेदन लिखें · Write petition',print:'📄 PDF सहेजें · Save as PDF',again:'🔄 नया · New'},
@@ -166,11 +168,11 @@ hi:{rec:'hi-IN',v:'hi',ai:'Hindi',
   [/बिजली|करंट|current|eb|light/,'विद्युत विभाग सहायक अभियंता','बिजली सुविधा से संबंधित आवेदन'],
   [/सड़क|सड़के|रोड|road/,'लोक निर्माण / पंचायत अधिकारी','सड़क सुविधा से संबंधित आवेदन']],
  def:['संबंधित विभाग अधिकारी','शिकायत आवेदन'],
- body:(p,s)=>'उपर्युक्त विषय के संबंध में, आपको विनम्रतापूर्वक सूचित किया जाता है कि हमारे क्षेत्र में निम्नलिखित समस्या बनी हुई है (अवधि: '+s+'):\n\n"'+p+'"\n\nइससे हमें बहुत कठिनाई हो रही है। अतः आपसे विनम्र निवेदन है कि इस समस्या का शीघ्र समाधान करने की कृपा करें।',
- letter:(n,pl,d,dt,b)=>'प्रेषक:\n'+n+'\n'+pl+'\n\nसेवा में,\n'+d[0]+',\n'+pl+'।\n\nमहोदय / महोदया,\n\nविषय: '+d[1]+'\n\n'+b+'\n\nधन्यवाद।\n\nस्थान: '+pl+'\nदिनांक: '+dt+'\n\nभवदीय,\n'+n},
+ body:(p,s,n,pl)=>'सविनय निवेदन है कि मैं, '+n+', '+pl+' में निवासरत हूँ। आपका ध्यान अपने क्षेत्र की एक गंभीर समस्या की ओर आकर्षित करने के लिए मैं यह आवेदन प्रस्तुत कर रहा/रही हूँ।\n\nहमारे क्षेत्र में निम्नलिखित समस्या बनी हुई है (अवधि: '+s+'):\n\n"'+p+'"\n\nइस समस्या के कारण हमें दैनिक जीवन में अत्यधिक कठिनाई और असुविधा का सामना करना पड़ रहा है।\n\nअतः आपसे विनम्र अनुरोध है कि कृपया इस विषय पर तत्काल ध्यान देकर समस्या का शीघ्र समाधान कराएँ तथा की गई कार्रवाई से मुझे अवगत कराएँ। इस सहयोग के लिए मैं आपका अत्यंत आभारी हूँ।',
+ letter:(n,pl,d,dt,b)=>'प्रेषक:\n'+n+'\n'+pl+'\n\nसेवा में,\n'+d[0]+',\n'+pl+'।\n\nआदरणीय महोदय / महोदया,\n\nविषय: '+d[1]+'\n\n'+b+'\n\nधन्यवाद।\n\nस्थान: '+pl+'\nदिनांक: '+dt+'\n\nभवदीय,\n'+n},
 
 en:{rec:'en-IN',v:'en',ai:'English',
- ui:{tag:'Speak · Petition ready',d1:'Problem',d2:'Confirm',d3:'Details',d4:'Petition',
+ ui:{langLabel:'Select the language for your petition',tag:'Speak · Petition ready',d1:'Problem',d2:'Confirm',d3:'Details',d4:'Petition',
   h1:'Tap below to start, then say your problem',start:'🎤 Start',ph1:'Your problem...',next:'Next ➜',
   yes:'👍 Yes',no:'👎 No',h3:'A few details',phName:'Name',phPlace:'Village or street',phSince:'Since when',
   make:'✍️ Write petition',print:'📄 Save as PDF',again:'🔄 New'},
@@ -188,8 +190,8 @@ en:{rec:'en-IN',v:'en',ai:'English',
   [/electric|power|current|light|\beb\b/,'Electricity Board Assistant Engineer','Petition regarding electricity supply'],
   [/road|street light/,'Highways / Panchayat Officer','Petition regarding road facilities']],
  def:['Concerned Department Officer','Complaint petition'],
- body:(p,s)=>'With reference to the above subject, I respectfully inform you that the following problem has persisted in our area (duration: '+s+'):\n\n"'+p+'"\n\nThis is causing us great difficulty. I therefore request you to kindly resolve this problem at the earliest.',
- letter:(n,pl,d,dt,b)=>'From:\n'+n+'\n'+pl+'\n\nTo:\nThe '+d[0]+',\n'+pl+'.\n\nSir / Madam,\n\nSubject: '+d[1]+'\n\n'+b+'\n\nThank you.\n\nPlace: '+pl+'\nDate: '+dt+'\n\nYours faithfully,\n'+n}
+ body:(p,s,n,pl)=>'I, '+n+', a resident of '+pl+', most respectfully submit this petition to bring the following matter to your kind attention.\n\nThe following problem has persisted in our area (duration: '+s+'):\n\n"'+p+'"\n\nThis situation is causing us great inconvenience and hardship in our daily lives, and it remains unresolved.\n\nI therefore earnestly request you to kindly look into the matter at the earliest, take the necessary action to resolve it, and inform me of the action taken. I shall be highly obliged for your kind help and prompt attention.',
+ letter:(n,pl,d,dt,b)=>'From:\n'+n+'\n'+pl+'\n\nTo:\nThe '+d[0]+',\n'+pl+'.\n\nRespected Sir / Madam,\n\nSubject: '+d[1]+'\n\n'+b+'\n\nThank you.\n\nPlace: '+pl+'\nDate: '+dt+'\n\nYours faithfully,\n'+n}
 };
 
 function loadLang(){try{const l=localStorage.getItem('kural_lang');if(l&&LANGS[l])return l;}catch(e){}return 'ta';}
@@ -341,7 +343,7 @@ async function aiBody(problem,name,place,since){
 'You write formal petitions for people in India who cannot write formal '+g+'.\n'+
 'The speaker said this in casual spoken '+g+' (it may have speech-recognition mistakes):\n"'+problem+'"\n'+
 'Name: '+name+'\nPlace: '+place+'\nDuration: '+since+'\n\n'+
-'Write ONLY the body paragraph of the petition in formal written '+g+', in first person plural or singular as fits, 3 to 4 sentences. '+
+'Write ONLY the body of the petition in formal written '+g+', in first person plural or singular as fits, '+(cur==='ta'?'3 to 4 sentences. ':'in 3 short paragraphs (about 6 to 8 sentences in total): begin by respectfully introducing the petitioner by name and place of residence, then describe the problem and how long it has lasted, then the difficulty it causes, and end with a polite request for prompt action and to be informed of the action taken. ')+
 'Describe the problem, how long it has lasted, the difficulty it causes, and politely request quick action. '+
 'Do not add a greeting, subject line, closing or signature. Do not invent any facts, numbers or names that are not given. '+
 'Output plain '+g+' text only, no markdown.';
@@ -376,7 +378,7 @@ async function makePetition(){
   $('status').textContent=L().think;
   const ai=await aiBody(problem,name,place,since);
   btn.disabled=false;
-  const body=ai||L().body(problem,since);
+  const body=ai||L().body(problem,since,name,place);
   $('letter').textContent=L().letter(name,place,d,date,body);
   show(4);
   $('status').textContent=ai?'AI wording used':'Basic template used (no AI key or AI unavailable)';
