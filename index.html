@@ -3,58 +3,100 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kural</title>
+<title>Kural · குரல்</title>
 <style>
-body{font-family:sans-serif;padding:20px;text-align:center;max-width:600px;margin:auto}
+:root{--bg:#FFF4E5;--ink:#3B2A1A;--p:#F97316;--p2:#EA580C;--t:#0F766E;--soft:#FDE7CF;--mint:#D8F3EE}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Nirmala UI','Noto Sans Tamil',system-ui,sans-serif;background:linear-gradient(180deg,#FFE0BD 0%,var(--bg) 45%);color:var(--ink);min-height:100vh;text-align:center}
+.wrap{max-width:560px;margin:auto;padding:18px 16px 40px}
+header .logo{font-size:44px}
+header h1{margin:4px 0 0;font-size:36px;color:var(--p2)}
+header p{margin:4px 0 14px;font-size:18px;color:#7C5A3A}
+.dots{display:flex;justify-content:center;gap:8px;margin-bottom:14px}
+.dot{background:#fff;border:2px solid var(--soft);border-radius:20px;padding:6px 12px;font-size:13px;color:#a98a6a;display:flex;flex-direction:column;line-height:1.2;min-width:68px}
+.dot b{font-size:16px}
+.dot.on{background:var(--p);border-color:var(--p);color:#fff}
+.card{background:#fff;border-radius:30px;padding:22px 18px;box-shadow:0 12px 32px rgba(234,88,12,.18)}
+#ind{width:112px;height:112px;margin:0 auto 12px;border-radius:50%;background:linear-gradient(145deg,#FDBA74,var(--p));display:flex;align-items:center;justify-content:center;font-size:54px;box-shadow:0 8px 20px rgba(249,115,22,.35);opacity:.75;transition:.2s}
+#ind.on{opacity:1;background:linear-gradient(145deg,#FB7185,#E11D48);animation:pulse 1s infinite}
+#ind.speak{opacity:1;background:linear-gradient(145deg,#5EEAD4,var(--t));animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(249,115,22,.5)}100%{box-shadow:0 0 0 28px rgba(249,115,22,0)}}
+#cap{background:var(--soft);border-radius:22px 22px 22px 6px;padding:14px 16px;font-size:22px;font-weight:bold;margin:10px 0;text-align:left}
+#cap:empty,#heard:empty{display:none}
+#heard{background:var(--mint);color:#0b4f48;border-radius:22px 22px 6px 22px;padding:12px 16px;font-size:20px;margin:10px 0;text-align:right}
+#status{color:#7C5A3A;min-height:22px;margin:6px 0;font-size:15px}
 .step{display:none}.step.show{display:block}
-button{font-size:20px;padding:14px 22px;border-radius:12px;border:none;background:#1a56db;color:#fff;margin:6px}
-button.alt{background:#666}
+.hint{font-size:17px;margin:10px 0}
+.hint small{display:block;color:#8a6d4f;font-size:13px;margin-top:2px}
+button{font-family:inherit;font-size:21px;font-weight:bold;padding:15px 26px;border-radius:50px;border:none;background:linear-gradient(145deg,#FB923C,var(--p2));color:#fff;margin:6px;box-shadow:0 5px 0 #C2410C;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #C2410C}
 button:disabled{opacity:.5}
-.mic{font-size:34px;width:auto;height:auto;border-radius:60px;padding:18px 30px}
-textarea,input{font-size:20px;width:100%;box-sizing:border-box;padding:12px;border:2px solid #ddd;border-radius:10px;margin:6px 0}
+button.teal{background:linear-gradient(145deg,#2DD4BF,var(--t));box-shadow:0 5px 0 #0b5a54}
+button.soft{background:#fff;color:var(--p2);border:3px solid var(--soft);box-shadow:none}
+.start{font-size:26px;padding:18px 34px}
+textarea,input{font-family:inherit;font-size:20px;width:100%;padding:13px 16px;border:3px solid var(--soft);border-radius:18px;margin:6px 0;background:#FFFCF8;color:var(--ink)}
+.active{border-color:var(--p)!important;box-shadow:0 0 0 5px rgba(249,115,22,.28)}
+textarea:focus,input:focus{outline:none;border-color:var(--p)}
 .row{display:flex;gap:8px;align-items:center}
-.row button{margin:0;padding:10px 14px;font-size:24px}
-#ind{font-size:34px;margin:6px;opacity:.3}
-#ind.on{opacity:1}
-#status{color:#555;min-height:24px;margin:4px}
-#heard{min-height:24px;color:#1a56db;font-size:18px;margin:4px}
-#letter{white-space:pre-wrap;text-align:left;font-size:18px;border:2px solid #ddd;border-radius:12px;padding:16px;line-height:1.7}
-details{margin-top:40px;font-size:14px;color:#555}
-details button{font-size:14px;padding:8px 14px}
-@media print{body *{visibility:hidden}#letter,#letter *{visibility:visible}#letter{position:absolute;left:0;top:0;border:none}}
+.row input{margin:6px 0}
+.row button{margin:0;padding:0;width:54px;height:54px;font-size:26px;flex:none;border-radius:50%}
+.yn button{min-width:130px}
+#letter{white-space:pre-wrap;text-align:left;font-size:18px;background:#FFFDF8;border:2px dashed #E7C9A3;border-radius:18px;padding:18px;line-height:1.75}
+details{margin-top:26px;font-size:14px;color:#7C5A3A}
+details summary{cursor:pointer}
+details button{font-size:15px;padding:9px 18px;box-shadow:none}
+@media print{body{background:#fff}body *{visibility:hidden}#letter,#letter *{visibility:visible}#letter{position:absolute;left:0;top:0;border:none;background:#fff}}
 </style>
 </head>
 <body>
-<h1>குரல் · Kural</h1>
-<div id="ind">🎤</div>
-<div id="status"></div>
-<div id="heard"></div>
+<div class="wrap">
+<header>
+  <div class="logo">🗣️</div>
+  <h1>குரல் · Kural</h1>
+  <p>பேசுங்கள் · மனு தயார்<br><small>Speak. Your petition is ready.</small></p>
+</header>
 
-<div class="step show" id="s1">
-  <p>தொடங்க கீழே தொடவும், பிறகு உங்கள் பிரச்சனையைச் சொல்லுங்கள்<br><small>Tap once to start, then just speak. You can also type below.</small></p>
-  <button class="mic" id="m1">🎤 தொடங்கு · Start</button>
-  <textarea id="problem" rows="3" placeholder="உங்கள் பிரச்சனை..."></textarea>
-  <button class="alt" id="n1">அடுத்து · Next</button>
+<div class="dots">
+  <div class="dot on"><b>1</b>பிரச்சனை</div>
+  <div class="dot"><b>2</b>உறுதி</div>
+  <div class="dot"><b>3</b>விவரம்</div>
+  <div class="dot"><b>4</b>மனு</div>
 </div>
 
-<div class="step" id="s2">
-  <p id="echo" style="font-size:22px"></p>
-  <button id="yes">ஆமாம் · Yes</button>
-  <button class="alt" id="no">இல்லை · No</button>
-</div>
+<div class="card">
+  <div id="ind">🎤</div>
+  <div id="cap"></div>
+  <div id="heard"></div>
+  <div id="status"></div>
 
-<div class="step" id="s3">
-  <p>சில விவரங்கள்<br><small>A few details</small></p>
-  <div class="row"><input id="name" placeholder="பெயர் · Name"><button class="mic2">🎤</button></div>
-  <div class="row"><input id="place" placeholder="ஊர் / தெரு · Village or street"><button class="mic2">🎤</button></div>
-  <div class="row"><input id="since" placeholder="எத்தனை நாளாக · Since when"><button class="mic2">🎤</button></div>
-  <button id="make">மனு எழுது · Write petition</button>
-</div>
+  <div class="step show" id="s1">
+    <p class="hint">தொடங்க கீழே தொடவும், பிறகு உங்கள் பிரச்சனையைச் சொல்லுங்கள்<small>Tap once to start, then just speak. You can also type below.</small></p>
+    <button class="start" id="m1">🎤 தொடங்கு · Start</button>
+    <textarea id="problem" rows="3" placeholder="உங்கள் பிரச்சனை..."></textarea>
+    <button class="soft" id="n1">அடுத்து · Next ➜</button>
+  </div>
 
-<div class="step" id="s4">
-  <div id="letter"></div>
-  <button id="print">PDF சேமி · Save as PDF</button>
-  <button class="alt" id="again">புதியது · New</button>
+  <div class="step" id="s2">
+    <p id="echo" class="hint" style="font-size:22px"></p>
+    <div class="yn">
+      <button class="teal" id="yes">👍 ஆமாம் · Yes</button>
+      <button class="soft" id="no">👎 இல்லை · No</button>
+    </div>
+  </div>
+
+  <div class="step" id="s3">
+    <p class="hint">சில விவரங்கள்<small>A few details</small></p>
+    <div class="row"><input id="name" placeholder="பெயர் · Name"><button class="mic2">🎤</button></div>
+    <div class="row"><input id="place" placeholder="ஊர் / தெரு · Village or street"><button class="mic2">🎤</button></div>
+    <div class="row"><input id="since" placeholder="எத்தனை நாளாக · Since when"><button class="mic2">🎤</button></div>
+    <button id="make">✍️ மனு எழுது · Write petition</button>
+  </div>
+
+  <div class="step" id="s4">
+    <div id="letter"></div>
+    <button class="teal" id="print">📄 PDF சேமி · Save as PDF</button>
+    <button class="soft" id="again">🔄 புதியது · New</button>
+  </div>
 </div>
 
 <details>
@@ -63,12 +105,16 @@ details button{font-size:14px;padding:8px 14px}
   <input id="key" type="password" placeholder="Gemini API key">
   <button id="savekey">Save key</button>
 </details>
+</div>
 
 <script>
 const $=id=>document.getElementById(id);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const MODELS=['gemini-2.5-flash','gemini-3.5-flash','gemini-2.5-flash-lite'];
 let runId=0;
+let curRec=null;
+
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();}catch(e){}
 
 function getKey(){try{return localStorage.getItem('kural_key')||''}catch(e){return ''}}
 function setKey(k){try{localStorage.setItem('kural_key',k)}catch(e){}}
@@ -78,31 +124,50 @@ $('savekey').onclick=()=>{setKey($('key').value.trim());$('status').textContent=
 function show(n){
   document.querySelectorAll('.step').forEach(s=>s.classList.remove('show'));
   $('s'+n).classList.add('show');
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i<n));
   $('status').textContent='';
   $('heard').textContent='';
 }
 
-// speak and wait until finished
+// show the question as text, and speak it if a Tamil voice exists
 function speakP(t){
   return new Promise(res=>{
+    $('cap').textContent=t;
+    const orb=$('ind');
+    let done=false;
+    const fin=()=>{if(!done){done=true;orb.classList.remove('speak');setTimeout(res,300);}};
     try{
       speechSynthesis.cancel();
-      const u=new SpeechSynthesisUtterance(t);
-      u.lang='ta-IN';
-      let done=false;
-      const fin=()=>{if(!done){done=true;setTimeout(res,300);}};
-      u.onend=fin;u.onerror=fin;
-      setTimeout(fin,Math.max(2500,t.length*140));
-      speechSynthesis.speak(u);
-    }catch(e){res();}
+      const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.toLowerCase().replace('_','-').startsWith('ta'));
+      if(v){
+        setTimeout(()=>{
+          try{
+            orb.classList.add('speak');
+            const u=new SpeechSynthesisUtterance(t);
+            u.lang='ta-IN';
+            u.voice=v;
+            u.onend=fin;u.onerror=fin;
+            speechSynthesis.resume();
+            speechSynthesis.speak(u);
+          }catch(e){fin();}
+        },250);
+        setTimeout(fin,Math.max(3500,t.length*160));
+      }else{
+        setTimeout(fin,Math.min(4000,Math.max(1800,t.length*60)));
+      }
+    }catch(e){fin();}
   });
 }
+
+function abortRec(){try{if(curRec)curRec.abort()}catch(e){}curRec=null;}
 
 // listen once and return what was heard
 function listenP(){
   return new Promise(res=>{
-    if(!SR){$('status').textContent='Please open this page in Chrome.';res({text:'',conf:0,err:'nosr'});return;}
+    if(!SR){$('status').textContent='Please open this page in Edge or Chrome.';res({text:'',conf:0,err:'nosr'});return;}
+    abortRec();
     const r=new SR();
+    curRec=r;
     r.lang='ta-IN';
     r.interimResults=true;
     r.maxAlternatives=1;
@@ -117,12 +182,14 @@ function listenP(){
     };
     r.onerror=e=>{err=e.error;};
     r.onend=()=>{$('ind').classList.remove('on');$('status').textContent='';res({text,conf,err});};
-    setTimeout(()=>{try{r.stop()}catch(e){}},12000);
-    try{r.start();}catch(e){res({text:'',conf:0,err:'start'});}
+    setTimeout(()=>{
+      try{r.start();}catch(e){res({text:'',conf:0,err:'start'});return;}
+      setTimeout(()=>{try{r.stop()}catch(e){}},12000);
+    },250);
   });
 }
 
-// manual mic button (for the detail boxes)
+// manual mic buttons (detail boxes)
 function listen(btn,field){
   runId++;
   speechSynthesis.cancel();
@@ -133,6 +200,8 @@ function isNo(t){return /இல்லை|இல்ல|வேண்டாம்|�
 function isYes(t){return /ஆமாம்|ஆமா|ஆம்|சரி|ஓகே|\byes\b|yeah|\bok\b/i.test(t);}
 
 async function ask(prompt,input,id){
+  document.querySelectorAll('input,textarea').forEach(x=>x.classList.remove('active'));
+  input.classList.add('active');
   for(let i=0;i<3;i++){
     if(id!==runId)return null;
     await speakP(i===0?prompt:'மறுபடியும் சொல்லுங்கள். '+prompt);
@@ -140,7 +209,7 @@ async function ask(prompt,input,id){
     const r=await listenP();
     if(id!==runId)return null;
     if(r.err==='not-allowed'||r.err==='service-not-allowed'){
-      $('status').textContent='Microphone is blocked. Allow it in Chrome, or type.';
+      $('status').textContent='Microphone is blocked. Allow it in the browser, or type.';
       return null;
     }
     const t=r.text.trim();
@@ -156,7 +225,7 @@ async function ask(prompt,input,id){
 async function askYesNo(prompt,id){
   for(let i=0;i<3;i++){
     if(id!==runId)return null;
-    await speakP(i===0?prompt:'ஆமாம் அல்லது இல்லை என்று சொல்லுங்கள். ');
+    await speakP(i===0?prompt:'ஆமாம் அல்லது இல்லை என்று சொல்லுங்கள்.');
     if(id!==runId)return null;
     const r=await listenP();
     if(id!==runId)return null;
@@ -181,6 +250,7 @@ function toYou(t){
   t=t.replace(/[.?!\s]+$/,'');
   return t.replace(/எங்க/g,'உங்க').replace(/நாங்க/g,'நீங்க');
 }
+const clean=s=>s.replace(/[.\s]+$/,'');
 
 async function aiBody(problem,name,place,since){
   const key=getKey();
@@ -214,7 +284,7 @@ async function aiBody(problem,name,place,since){
 }
 
 async function makePetition(){
-  const name=$('name').value.trim(),place=$('place').value.trim(),since=$('since').value.trim();
+  const name=clean($('name').value.trim()),place=clean($('place').value.trim()),since=clean($('since').value.trim());
   if(!name||!place||!since){$('status').textContent='Please fill all three.';return;}
   const problem=$('problem').value.trim();
   const d=dept(problem);
@@ -284,9 +354,9 @@ $('n1').onclick=()=>{
   if(!p){$('status').textContent='Please say or type your problem.';return;}
   confirmProblem(++runId);
 };
-$('yes').onclick=()=>{speechSynthesis.cancel();detailsFlow(++runId);};
-$('no').onclick=()=>{runId++;speechSynthesis.cancel();show(1);};
-$('make').onclick=()=>{runId++;speechSynthesis.cancel();makePetition();};
+$('yes').onclick=()=>{abortRec();speechSynthesis.cancel();detailsFlow(++runId);};
+$('no').onclick=()=>{abortRec();runId++;speechSynthesis.cancel();show(1);};
+$('make').onclick=()=>{abortRec();runId++;speechSynthesis.cancel();makePetition();};
 $('print').onclick=()=>window.print();
 $('again').onclick=()=>location.reload();
 </script>
