@@ -444,7 +444,8 @@ async function aiBody(problem,name,place){
   return null;
 }
 
-async function makePetition(){
+const THANKS={ta:'குரல் சேவையைப் பயன்படுத்தியதற்கு நன்றி.',hi:'कुरल सेवा का उपयोग करने के लिए धन्यवाद।',en:'Thank you for using Kural.'};
+  async function makePetition(){
   const name=cap(clean($('name').value.trim())),place=cap(clean($('place').value.trim())),phone=validPhone($('phone').value.replace(/\D/g,''));
   if(!name||!place){$('status').textContent='Please fill name and place.';return;}
   const problem=cap1(clean(numWords($('problem').value.trim())));
@@ -463,7 +464,7 @@ async function makePetition(){
   $('letter').textContent=L().letter(name,fullPlace,d,date,body,phone);
   show(4);
   $('status').textContent=ai?'AI wording used':'Basic template used (no AI key or AI unavailable)';
-  speakP(L().ready);
+speakP(L().ready+' '+THANKS[cur]);
 }
 
 // ---- voice flow ----
@@ -547,7 +548,7 @@ document.querySelectorAll('#pad .k').forEach(b=>{
     const inp=$('phone'),k=b.dataset.k;
     if(k==='ok'){
            if(inp.value.length===0){if(padDone)padDone(true);}else if(inp.value.length===10){padConfirm();}
-      else{$('status').textContent='PADHINT[cur]';}
+      else{$('status').textContent=PADHINT[cur];}
       return;
     }
     if(k==='b')inp.value=inp.value.slice(0,-1);
