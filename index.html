@@ -329,19 +329,27 @@ async function confirmProblem(id){
   if(yn===true)detailsFlow(++runId);
   else if(yn===false)voiceFlow();
 }
+async function askConfirmed(prompt,say,input,id){
+  while(id===runId){
+    const v=await ask(prompt,input,id);
+    if(!v||id!==runId)return null;
+    const yn=await askYesNo(say(v)+' சரியா?',id);
+    if(id!==runId)return null;
+    if(yn===false)continue;
+    return v;
+  }
+  return null;
+}
 async function detailsFlow(id){
   show(3);
   $('name').value='';$('place').value='';$('since').value='';
-  const n=await ask('உங்கள் பெயர் என்ன?',$('name'),id);
+  const n=await askConfirmed('உங்கள் பெயர் என்ன?',v=>'உங்கள் பெயர் '+v+'.',$('name'),id);
   if(!n)return;
-  const p=await ask('உங்கள் ஊர் அல்லது தெரு பெயர் என்ன?',$('place'),id);
+  const p=await askConfirmed('உங்கள் ஊர் அல்லது தெரு பெயர் என்ன?',v=>'உங்கள் ஊர் '+v+'.',$('place'),id);
   if(!p)return;
-  const s=await ask('எத்தனை நாளாக இந்தப் பிரச்சனை உள்ளது?',$('since'),id);
+  const s=await askConfirmed('எத்தனை நாளாக இந்தப் பிரச்சனை உள்ளது?',v=>'காலம் '+v+'.',$('since'),id);
   if(!s)return;
-  const yn=await askYesNo('பெயர் '+n+'. ஊர் '+p+'. காலம் '+s+'. சரியா?',id);
-  if(id!==runId)return;
-  if(yn===true)makePetition();
-  else if(yn===false)detailsFlow(++runId);
+  makePetition();
 }
 
 // ---- buttons ----
