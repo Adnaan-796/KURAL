@@ -514,14 +514,50 @@ async function askPhone(id){
   }
   if(id===runId)inp.value='';
 }
-async function detailsFlow(id){
+const PADQ={ta:'உங்கள் கைபேசி எண்ணைத் திரையில் தொடவும். வேண்டாம் என்றால் தவிர் என்பதைத் தொடவும்.',hi:'कृपया अपना मोबाइल नंबर स्क्रीन पर दबाइए। न देना हो तो छोड़ें दबाइए।',en:'Please tap your mobile number on the screen, or tap skip.'};
+let padDone=null;
+function askPhonePad(id){
+  return new Promise(res=>{
+    const inp=$('phone');
+    document.querySelectorAll('input,textarea').forEach(x=>x.classList.remove('active'));
+    inp.classList.add('active');
+    inp.value='';
+    $('padnum').textContent='';
+    $('pad').style.display='block';
+    padDone=async skip=>{
+      padDone=null;
+      $('pad').style.display='none';
+      if(skip){inp.value='';res();return;}
+      const d=validPhone(inp.value);
+      inp.value=d;
+      if(d&&id===runId)await speakP(L().sPhone(d.split('').join(' ')));
+      res();
+    };
+    speakP(PADQ[cur]);
+  });
+}
+document.querySelectorAll('#pad .k').forEach(b=>{
+  b.onclick=()=>{
+    const inp=$('phone'),k=b.dataset.k;
+    if(k==='ok'){
+      if(inp.value.length===0||inp.value.length===10){if(padDone)padDone(inp.value.length===0);}
+      else{$('status').textContent='10 இலக்கங்கள் · 10 अंक · 10 digits';}
+      return;
+    }
+    if(k==='b')inp.value=inp.value.slice(0,-1);
+    else if(inp.value.length<10)inp.value+=k;
+    $('padnum').textContent=inp.value;
+  };
+});
+$('padskip').onclick=()=>{if(padDone)padDone(true);};
+  async function detailsFlow(id){
   show(3);
   $('name').value='';$('place').value='';$('phone').value='';
   const n=await askConfirmed(L().qName,L().sName,$('name'),id);
   if(!n)return;
   const p=await askConfirmed(L().qPlace,L().sPlace,$('place'),id);
   if(!p)return;
-  await askPhone(id);
+  await askPhonePad(id);
   if(id!==runId)return;
   makePetition();
 }
