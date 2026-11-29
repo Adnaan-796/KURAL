@@ -43,7 +43,11 @@ textarea:focus,input:focus{outline:none;border-color:var(--p)}
 .row{display:flex;gap:8px;align-items:center}
 .row input{margin:6px 0}
 .row button{margin:0;padding:0;width:54px;height:54px;font-size:26px;flex:none;border-radius:50%}
-.yn button{min-width:130px}
+#pad{margin:8px 0}
+#padnum{font-size:30px;font-weight:bold;letter-spacing:3px;min-height:46px;background:var(--mint);border-radius:16px;padding:8px;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:0 auto 8px}
+.grid button{margin:0;padding:14px 0;font-size:26px}
+ .yn button{min-width:130px}
 #letter{white-space:pre-wrap;text-align:left;font-size:18px;background:#FFFDF8;border:2px dashed #E7C9A3;border-radius:18px;padding:18px;line-height:1.75}
 details{margin-top:26px;font-size:14px;color:#7C5A3A}
 details summary{cursor:pointer}
@@ -104,6 +108,16 @@ details button{font-size:15px;padding:9px 18px;box-shadow:none}
     <div class="row"><input id="name" data-ph="phName"><button class="mic2">🎤</button></div>
     <div class="row"><input id="place" data-ph="phPlace"><button class="mic2">🎤</button></div>
     <div class="row"><input id="phone" type="tel" inputmode="numeric" data-ph="phPhone"><button class="mic2">🎤</button></div>
+    <div id="pad" style="display:none">
+  <div id="padnum"></div>
+  <div class="grid">
+    <button class="k" data-k="1">1</button><button class="k" data-k="2">2</button><button class="k" data-k="3">3</button>
+    <button class="k" data-k="4">4</button><button class="k" data-k="5">5</button><button class="k" data-k="6">6</button>
+    <button class="k" data-k="7">7</button><button class="k" data-k="8">8</button><button class="k" data-k="9">9</button>
+    <button class="k soft" data-k="b">⌫</button><button class="k" data-k="0">0</button><button class="k teal" data-k="ok">✔</button>
+  </div>
+  <button class="soft" id="padskip">⏭ Skip · தவிர் · छोड़ें</button>
+</div>
     <button id="make" data-t="make"></button>
   </div>
 
@@ -470,35 +484,45 @@ async function askConfirmed(prompt,say,input,id){
   while(id===runId){
     const v=await ask(prompt,input,id);
     if(!v||id!==runId)return null;
-    const yn=await askYesNo(say(v)+' '+L().ok,id);
+    const yn=await askYesNo(say(clean(v))+' '+L().ok,id);
     if(id!==runId)return null;
     if(yn===false)continue;
     return v;
   }
   return null;
 }
-async function askPhone(id){
-  const inp=$('phone');
-  document.querySelectorAll('input,textarea').forEach(x=>x.classList.remove('active'));
-  inp.classList.add('active');
-  for(let k=0;k<2;k++){
-    if(id!==runId)return;
-    await speakP(k===0?L().qPhone:L().again+L().qPhone);
-    if(id!==runId)return;
-    const r=await listenP();
-    if(id!==runId)return;
-    if(r.err==='not-allowed'||r.err==='service-not-allowed')break;
-    if(L().skip.test(r.text))break;
-    const d=validPhone(phoneFrom(r.text));
-    if(!d)continue;
-    inp.value=d;
-    const yn=await askYesNo(L().sPhone(d.split('').join(' '))+' '+L().ok,id);
-    if(id!==runId)return;
-    if(yn===true)return;
+const PADQ={ta:'உங்கள் கைபேசி எண்ணைத் திரையில் தொடவும். வேண்டாம் என்றால் தவிர் என்பதைத் தொடவும்.',hi:'कृपया अपना मोबाइल नंबर स्क्रीन पर दबाइए। न देना हो तो छोड़ें दबाइए।',en:'Please tap your mobile number on the screen, or tap skip.'};
+let padDone=null;
+function askPhone(id){
+  return new Promise(res=>{
+    const inp=$('phone');
+    document.querySelectorAll('input,textarea').forEach(x=>x.classList.remove('active'));
+    inp.classList.add('active');
     inp.value='';
-    if(yn===null)break;
-  }
-  if(id===runId)inp.value='';
+    $('padnum').textContent='';
+    $('pad').style.display='block';
+    padDone=async skip=>{
+      padDone=null;
+      $('pad').style.display='none';
+      if(skip){inp.value='';res();return;}
+      const d=validPhone(inp.value);
+      inp.value=d;
+      if(d&&id===runId)await speakP(L().sPhone(d.split('').join(' ')));
+      res();
+    };
+    speakP(PADQ[cur]);
+  });
+}
+document.querySelectorAll('#pad .k').forEach(b=>{
+  b.onclick=()=>{
+    const inp=$('phone'),k=b.dataset.k;
+    if(k==='ok'){if(padDone)padDone(false);return;}
+    if(k==='b')inp.value=inp.value.slice(0,-1);
+    else if(inp.value.length<10)inp.value+=k;
+    $('padnum').textContent=inp.value;
+  };
+});
+$('padskip').onclick=()=>{if(padDone)padDone(true);};
 }
 async function detailsFlow(id){
   show(3);
