@@ -116,7 +116,12 @@ details button{font-size:15px;padding:9px 18px;box-shadow:none}
     <button class="k" data-k="7">7</button><button class="k" data-k="8">8</button><button class="k" data-k="9">9</button>
     <button class="k soft" data-k="b">⌫</button><button class="k" data-k="0">0</button><button class="k teal" data-k="ok">✔</button>
   </div>
-  <button class="soft" id="padskip">⏭ Skip · தவிர் · छोड़ें</button>
+<div id="padconf" style="display:none">
+  <p id="padq" class="hint" style="font-size:22px"></p>
+  <button class="teal" id="padyes"></button>
+  <button class="soft" id="padno"></button>
+</div>
+      <button class="soft" id="padskip">⏭ Skip · தவிர் · छोड़ें</button>
 </div>
     <button id="make" data-t="make"></button>
   </div>
@@ -551,6 +556,22 @@ document.querySelectorAll('#pad .k').forEach(b=>{
   };
 });
 $('padskip').onclick=()=>{if(padDone)padDone(true);};
+  const PADCONF={ta:'இந்த எண் சரியா?',hi:'क्या यह नंबर सही है?',en:'Is this number correct?'};
+function padReset(){
+  document.querySelector('#pad .grid').style.display='grid';
+  $('padskip').style.display='';
+  $('padconf').style.display='none';
+}
+function padConfirm(){
+  document.querySelector('#pad .grid').style.display='none';
+  $('padskip').style.display='none';
+  $('padq').textContent=PADCONF[cur];
+  $('padyes').textContent=L().ui.yes;
+  $('padno').textContent=L().ui.no;
+  $('padconf').style.display='block';
+}
+$('padyes').onclick=()=>{if(padDone)padDone(false);};
+$('padno').onclick=()=>padReset();
   async function detailsFlow(id){
   show(3);
   $('name').value='';$('place').value='';$('phone').value='';
