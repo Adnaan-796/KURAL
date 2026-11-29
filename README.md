@@ -12,7 +12,7 @@ None required. Without a key, Kural builds the petition from a fixed Tamil templ
 Optional: paste a free Gemini API key into the "AI key" box on the page to get AI-written formal Tamil. The key stays in your browser and is never stored in this repo.
 
 ## Live link
-PASTE-YOUR-LINK-HERE
+https://adnaan-796.github.io/KURAL/
 
 ## Team
 Tech fusion
