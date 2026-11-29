@@ -52,9 +52,7 @@ textarea:focus,input:focus{outline:none;border-color:var(--p)}
 details{margin-top:26px;font-size:14px;color:#7C5A3A}
 details summary{cursor:pointer}
 details button{font-size:15px;padding:9px 18px;box-shadow:none}
-#speaknow{display:none;margin:0 auto 10px;width:max-content;max-width:100%;background:#E11D48;color:#fff;font-size:22px;font-weight:bold;padding:10px 22px;border-radius:30px;animation:blink 1s infinite}
-@keyframes blink{50%{opacity:.55}}
-  @media print{body{background:#fff}body *{visibility:hidden}#letter,#letter *{visibility:visible}#letter{position:absolute;left:0;top:0;border:none;background:#fff}}
+@media print{body{background:#fff}body *{visibility:hidden}#letter,#letter *{visibility:visible}#letter{position:absolute;left:0;top:0;border:none;background:#fff}}
 </style>
 </head>
 <body>
@@ -86,7 +84,6 @@ details button{font-size:15px;padding:9px 18px;box-shadow:none}
 
 <div class="card">
   <div id="ind">🎤</div>
- <div id="speaknow"></div>
   <div id="cap"></div>
   <div id="heard"></div>
   <div id="status"></div>
@@ -156,12 +153,12 @@ const LANGS={
 ta:{rec:'ta-IN',v:'ta',ai:'Tamil',
  ui:{langLabel:'உங்கள் மனு எந்த மொழியில் வேண்டும்? மொழியைத் தேர்ந்தெடுக்கவும்',stateLabel:'உங்கள் மாநிலம் (முகவரியில் சேர்க்கப்படும்)',tag:'பேசுங்கள் · மனு தயார்',d1:'பிரச்சனை',d2:'உறுதி',d3:'விவரம்',d4:'மனு',
   h1:'தொடங்க கீழே தொடவும், பிறகு உங்கள் பிரச்சனையையும் எத்தனை நாளாக என்பதையும் சொல்லுங்கள்',start:'🎤 தொடங்கு · Start',ph1:'உங்கள் பிரச்சனை, எத்தனை நாளாக...',next:'அடுத்து · Next ➜',
-  yes:'👍 ஆமாம் · Yes',no:'👎 இல்லை · No',h3:'சில விவரங்கள்',phName:'பெயர் · Name',phPlace:'பகுதி · Locality',phPhone:'கைபேசி எண் · Mobile',
+  yes:'👍 ஆமாம் · Yes',no:'👎 இல்லை · No',h3:'சில விவரங்கள்',phName:'பெயர் · Name',phPlace:'ஊர் / தெரு · Village or street',phPhone:'கைபேசி எண் · Mobile',
   make:'✍️ மனு எழுது · Write petition',print:'📄 PDF சேமி · Save as PDF',again:'🔄 புதியது · New'},
  hello:'வணக்கம். உங்கள் பிரச்சனையையும், எத்தனை நாளாக இருக்கிறது என்பதையும் சொல்லுங்கள்.',again:'மறுபடியும் சொல்லுங்கள். ',ynAgain:'ஆமாம் அல்லது இல்லை என்று சொல்லுங்கள்.',
  fail:'சரியாகக் கேட்கவில்லை. தயவுசெய்து எழுதுங்கள்.',ok:'சரியா?',prob:e=>'உங்கள் பிரச்சனை: '+e+'.',
  qName:'உங்கள் பெயர் என்ன?',sName:v=>'உங்கள் பெயர் '+v+'.',
- qPlace:'உங்கள் பகுதியின் பெயர் என்ன?',sPlace:v=>'உங்கள் ஊர் '+v+'.',
+ qPlace:'உங்கள் ஊர் அல்லது தெரு பெயர் என்ன?',sPlace:v=>'உங்கள் ஊர் '+v+'.',
  qSince:'எத்தனை நாளாக இந்தப் பிரச்சனை உள்ளது?',sSince:v=>'காலம் '+v+'.',
  qPhone:'உங்கள் கைபேசி எண்ணை ஒவ்வொரு எண்ணாகச் சொல்லுங்கள். வேண்டாம் என்றால் வேண்டாம் என்று சொல்லுங்கள்.',sPhone:v=>'உங்கள் எண் '+v+'.',skip:/வேண்டாம்|இல்லை|skip/i,
  ready:'உங்கள் மனு தயார்.',listen:'கேட்கிறேன்... Listening',think:'யோசிக்கிறேன்... Thinking',
@@ -179,12 +176,12 @@ ta:{rec:'ta-IN',v:'ta',ai:'Tamil',
 hi:{rec:'hi-IN',v:'hi',ai:'Hindi',
  ui:{langLabel:'आपका आवेदन किस भाषा में चाहिए? भाषा चुनें',stateLabel:'आपका राज्य (पते में जोड़ा जाएगा)',tag:'बोलिए · आवेदन तैयार',d1:'समस्या',d2:'पुष्टि',d3:'विवरण',d4:'आवेदन',
   h1:'शुरू करने के लिए नीचे दबाइए, फिर अपनी समस्या और कितने दिनों से है, बताइए',start:'🎤 शुरू करें · Start',ph1:'आपकी समस्या, कितने दिनों से...',next:'आगे · Next ➜',
-  yes:'👍 हाँ · Yes',no:'👎 नहीं · No',h3:'कुछ विवरण',phName:'नाम · Name',phPlace:'इलाका · Locality',phPhone:'मोबाइल नंबर · Mobile',
+  yes:'👍 हाँ · Yes',no:'👎 नहीं · No',h3:'कुछ विवरण',phName:'नाम · Name',phPlace:'गाँव / गली · Village or street',phPhone:'मोबाइल नंबर · Mobile',
   make:'✍️ आवेदन लिखें · Write petition',print:'📄 PDF सहेजें · Save as PDF',again:'🔄 नया · New'},
  hello:'नमस्ते। अपनी समस्या और वह कितने दिनों से है, बताइए।',again:'कृपया फिर से बताइए। ',ynAgain:'कृपया हाँ या नहीं कहिए।',
  fail:'ठीक से सुनाई नहीं दिया। कृपया लिखिए।',ok:'क्या यह सही है?',prob:e=>'आपकी समस्या: '+e+'।',
  qName:'आपका नाम क्या है?',sName:v=>'आपका नाम '+v+' है।',
- qPlace:'आपके इलाके का नाम क्या है?',sPlace:v=>'आपका स्थान '+v+' है।',
+ qPlace:'आपके गाँव या गली का नाम क्या है?',sPlace:v=>'आपका स्थान '+v+' है।',
  qSince:'यह समस्या कितने दिनों से है?',sSince:v=>'अवधि '+v+' है।',
  qPhone:'अपना मोबाइल नंबर एक-एक अंक करके बताइए। न बताना हो तो छोड़ें कहिए।',sPhone:v=>'आपका नंबर '+v+' है।',skip:/छोड़|नहीं|skip|रहने/i,
  ready:'आपका आवेदन तैयार है।',listen:'सुन रहा हूँ... Listening',think:'सोच रहा हूँ... Thinking',
@@ -202,12 +199,12 @@ hi:{rec:'hi-IN',v:'hi',ai:'Hindi',
 en:{rec:'en-IN',v:'en',ai:'English',
  ui:{langLabel:'Select the language for your petition',stateLabel:'Your state (added to the address)',tag:'Speak · Petition ready',d1:'Problem',d2:'Confirm',d3:'Details',d4:'Petition',
   h1:'Tap below to start, then say your problem and for how many days',start:'🎤 Start',ph1:'Your problem and for how many days...',next:'Next ➜',
-  yes:'👍 Yes',no:'👎 No',h3:'A few details',phName:'Name',phPlace:'Locality',phPhone:'Mobile number (optional)',
+  yes:'👍 Yes',no:'👎 No',h3:'A few details',phName:'Name',phPlace:'Village or street',phPhone:'Mobile number (optional)',
   make:'✍️ Write petition',print:'📄 Save as PDF',again:'🔄 New'},
  hello:'Hello. Please tell me your problem and for how many days it has been going on.',again:'Please say it again. ',ynAgain:'Please say yes or no.',
  fail:'I could not hear you clearly. Please type.',ok:'Is that correct?',prob:e=>'Your problem: '+e+'.',
  qName:'What is your name?',sName:v=>'Your name is '+v+'.',
- qPlace:'What is your locality?',sPlace:v=>'Your place is '+v+'.',
+ qPlace:'What is your village or street name?',sPlace:v=>'Your place is '+v+'.',
  qSince:'Since when has this problem existed?',sSince:v=>'The duration is '+v+'.',
  qPhone:'Please say your mobile number, digit by digit. Say skip if you do not want to give it.',sPhone:v=>'Your number is '+v+'.',skip:/skip|\bno\b|don't|do not/i,
  ready:'Your petition is ready.',listen:'Listening...',think:'Thinking...',
@@ -298,8 +295,7 @@ function speakP(t){
   });
 }
 
-const SPEAK={ta:'🎙️ இப்போது பேசுங்கள்',hi:'🎙️ अब बोलिए',en:'🎙️ Please speak now'};
-  function abortRec(){try{if(curRec)curRec.abort()}catch(e){}curRec=null;}
+function abortRec(){try{if(curRec)curRec.abort()}catch(e){}curRec=null;}
 
 // listen once and return what was heard
 function listenP(){
@@ -312,7 +308,7 @@ function listenP(){
     r.interimResults=true;
     r.maxAlternatives=1;
     let text='',conf=0,err='';
-    r.onstart=()=>{$('ind').classList.add('on')$('status').textContent=L().listen;$('speaknow').textContent=SPEAK[cur];$('speaknow').style.display='block';
+    r.onstart=()=>{$('ind').classList.add('on');$('status').textContent=L().listen;};
     r.onresult=e=>{
       let t='';
       for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;
@@ -321,7 +317,7 @@ function listenP(){
       $('heard').textContent=t;
     };
     r.onerror=e=>{err=e.error;};
-    r.onend=()=>{$('ind').classList.remove('on');$('speaknow').style.display='none';$('status').textContent='';res({text,conf,err});};
+    r.onend=()=>{$('ind').classList.remove('on');$('status').textContent='';res({text,conf,err});};
     setTimeout(()=>{
       try{r.start();}catch(e){res({text:'',conf:0,err:'start'});return;}
       setTimeout(()=>{try{r.stop()}catch(e){}},12000);
