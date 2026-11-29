@@ -99,7 +99,7 @@ details button{font-size:15px;padding:9px 18px;box-shadow:none}
     <p class="hint"><span data-t="h3"></span></p>
     <div class="row"><input id="name" data-ph="phName"><button class="mic2">🎤</button></div>
     <div class="row"><input id="place" data-ph="phPlace"><button class="mic2">🎤</button></div>
-    <div class="row"><input id="since" data-ph="phSince"><button class="mic2">🎤</button></div>
+    <div class="row"><input id="phone" type="tel" inputmode="numeric" data-ph="phPhone"><button class="mic2">🎤</button></div>
     <button id="make" data-t="make"></button>
   </div>
 
@@ -129,14 +129,15 @@ let curRec=null;
 const LANGS={
 ta:{rec:'ta-IN',v:'ta',ai:'Tamil',
  ui:{langLabel:'உங்கள் மனு எந்த மொழியில் வேண்டும்? மொழியைத் தேர்ந்தெடுக்கவும்',tag:'பேசுங்கள் · மனு தயார்',d1:'பிரச்சனை',d2:'உறுதி',d3:'விவரம்',d4:'மனு',
-  h1:'தொடங்க கீழே தொடவும், பிறகு உங்கள் பிரச்சனையைச் சொல்லுங்கள்',start:'🎤 தொடங்கு · Start',ph1:'உங்கள் பிரச்சனை...',next:'அடுத்து · Next ➜',
-  yes:'👍 ஆமாம் · Yes',no:'👎 இல்லை · No',h3:'சில விவரங்கள்',phName:'பெயர் · Name',phPlace:'ஊர் / தெரு · Village or street',phSince:'எத்தனை நாளாக · Since when',
+  h1:'தொடங்க கீழே தொடவும், பிறகு உங்கள் பிரச்சனையையும் எத்தனை நாளாக என்பதையும் சொல்லுங்கள்',start:'🎤 தொடங்கு · Start',ph1:'உங்கள் பிரச்சனை, எத்தனை நாளாக...',next:'அடுத்து · Next ➜',
+  yes:'👍 ஆமாம் · Yes',no:'👎 இல்லை · No',h3:'சில விவரங்கள்',phName:'பெயர் · Name',phPlace:'ஊர் / தெரு · Village or street',phPhone:'கைபேசி எண் (விருப்பம்) · Mobile (optional)',
   make:'✍️ மனு எழுது · Write petition',print:'📄 PDF சேமி · Save as PDF',again:'🔄 புதியது · New'},
- hello:'வணக்கம். உங்கள் பிரச்சனையைச் சொல்லுங்கள்.',again:'மறுபடியும் சொல்லுங்கள். ',ynAgain:'ஆமாம் அல்லது இல்லை என்று சொல்லுங்கள்.',
+ hello:'வணக்கம். உங்கள் பிரச்சனையையும், எத்தனை நாளாக இருக்கிறது என்பதையும் சொல்லுங்கள்.',again:'மறுபடியும் சொல்லுங்கள். ',ynAgain:'ஆமாம் அல்லது இல்லை என்று சொல்லுங்கள்.',
  fail:'சரியாகக் கேட்கவில்லை. தயவுசெய்து எழுதுங்கள்.',ok:'சரியா?',prob:e=>'உங்கள் பிரச்சனை: '+e+'.',
  qName:'உங்கள் பெயர் என்ன?',sName:v=>'உங்கள் பெயர் '+v+'.',
  qPlace:'உங்கள் ஊர் அல்லது தெரு பெயர் என்ன?',sPlace:v=>'உங்கள் ஊர் '+v+'.',
  qSince:'எத்தனை நாளாக இந்தப் பிரச்சனை உள்ளது?',sSince:v=>'காலம் '+v+'.',
+ qPhone:'உங்கள் கைபேசி எண்ணை ஒவ்வொரு எண்ணாகச் சொல்லுங்கள். வேண்டாம் என்றால் வேண்டாம் என்று சொல்லுங்கள்.',sPhone:v=>'உங்கள் எண் '+v+'.',skip:/வேண்டாம்|இல்லை|skip/i,
  ready:'உங்கள் மனு தயார்.',listen:'கேட்கிறேன்... Listening',think:'யோசிக்கிறேன்... Thinking',
  yes:/ஆமாம்|ஆமா|ஆம்|சரி|ஓகே|\byes\b|yeah|\bok\b/i,no:/இல்லை|இல்ல|வேண்டாம்|தவறு|\bno\b|nope/i,
  you:t=>t.replace(/எங்க/g,'உங்க').replace(/நாங்க/g,'நீங்க'),
@@ -146,19 +147,20 @@ ta:{rec:'ta-IN',v:'ta',ai:'Tamil',
   [/மின்|கரண்ட்|current|eb|light/,'மின்வாரிய உதவி செயற்பொறியாளர்','மின் வசதி தொடர்பான கோரிக்கை மனு'],
   [/சாலை|ரோடு|road/,'நெடுஞ்சாலை / ஊராட்சி அலுவலர்','சாலை வசதி தொடர்பான கோரிக்கை மனு']],
  def:['சம்பந்தப்பட்ட துறை அலுவலர்','புகார் மனு'],
- body:(p,s)=>'மேற்கண்ட பொருள் குறித்து, எங்கள் பகுதியில் பின்வரும் பிரச்சனை நீடித்து வருகிறது (காலம்: '+s+') என்று தங்களுக்குப் பணிவுடன் தெரிவித்துக் கொள்கிறேன்:\n\n"'+p+'"\n\nஇதனால் நாங்கள் மிகவும் சிரமப்படுகிறோம். எனவே, இப்பிரச்சனையை விரைந்து தீர்த்து வைக்குமாறு தங்களை அன்புடன் கேட்டுக்கொள்கிறேன்.',
- letter:(n,pl,d,dt,b)=>'அனுப்புநர்:\n'+n+'\n'+pl+'\n\nபெறுநர்:\n'+d[0]+' அவர்கள்,\n'+pl+'.\n\nஐயா / அம்மா,\n\nபொருள்: '+d[1]+'\n\n'+b+'\n\nநன்றி.\n\nஇடம்: '+pl+'\nநாள்: '+dt+'\n\nஇப்படிக்கு,\n'+n},
+ body:(p,n,pl)=>'மேற்கண்ட பொருள் குறித்து, எங்கள் பகுதியில் பின்வரும் பிரச்சனை நீடித்து வருகிறது என்று தங்களுக்குப் பணிவுடன் தெரிவித்துக் கொள்கிறேன்: '+p+'.\n\nஇதனால் நாங்கள் மிகவும் சிரமப்படுகிறோம். எனவே, இப்பிரச்சனையை விரைந்து தீர்த்து வைக்குமாறு தங்களை அன்புடன் கேட்டுக்கொள்கிறேன்.',
+ letter:(n,pl,d,dt,b,ph)=>'அனுப்புநர்:\n'+n+'\n'+pl+(ph?'\nகைபேசி: '+ph:'')+'\n\nபெறுநர்:\n'+d[0]+' அவர்கள்,\n'+pl+'.\n\nஐயா / அம்மா,\n\nபொருள்: '+d[1]+'\n\n'+b+'\n\nநன்றி.\nஇப்படிக்கு,\n'+n+'\nஇடம்: '+pl+'\nநாள்: '+dt},
 
 hi:{rec:'hi-IN',v:'hi',ai:'Hindi',
  ui:{langLabel:'आपका आवेदन किस भाषा में चाहिए? भाषा चुनें',tag:'बोलिए · आवेदन तैयार',d1:'समस्या',d2:'पुष्टि',d3:'विवरण',d4:'आवेदन',
-  h1:'शुरू करने के लिए नीचे दबाइए, फिर अपनी समस्या बताइए',start:'🎤 शुरू करें · Start',ph1:'आपकी समस्या...',next:'आगे · Next ➜',
-  yes:'👍 हाँ · Yes',no:'👎 नहीं · No',h3:'कुछ विवरण',phName:'नाम · Name',phPlace:'गाँव / गली · Village or street',phSince:'कितने दिनों से · Since when',
+  h1:'शुरू करने के लिए नीचे दबाइए, फिर अपनी समस्या और कितने दिनों से है, बताइए',start:'🎤 शुरू करें · Start',ph1:'आपकी समस्या, कितने दिनों से...',next:'आगे · Next ➜',
+  yes:'👍 हाँ · Yes',no:'👎 नहीं · No',h3:'कुछ विवरण',phName:'नाम · Name',phPlace:'गाँव / गली · Village or street',phPhone:'मोबाइल नंबर (वैकल्पिक) · Mobile (optional)',
   make:'✍️ आवेदन लिखें · Write petition',print:'📄 PDF सहेजें · Save as PDF',again:'🔄 नया · New'},
- hello:'नमस्ते। अपनी समस्या बताइए।',again:'कृपया फिर से बताइए। ',ynAgain:'कृपया हाँ या नहीं कहिए।',
+ hello:'नमस्ते। अपनी समस्या और वह कितने दिनों से है, बताइए।',again:'कृपया फिर से बताइए। ',ynAgain:'कृपया हाँ या नहीं कहिए।',
  fail:'ठीक से सुनाई नहीं दिया। कृपया लिखिए।',ok:'क्या यह सही है?',prob:e=>'आपकी समस्या: '+e+'।',
  qName:'आपका नाम क्या है?',sName:v=>'आपका नाम '+v+' है।',
  qPlace:'आपके गाँव या गली का नाम क्या है?',sPlace:v=>'आपका स्थान '+v+' है।',
  qSince:'यह समस्या कितने दिनों से है?',sSince:v=>'अवधि '+v+' है।',
+ qPhone:'अपना मोबाइल नंबर एक-एक अंक करके बताइए। न बताना हो तो छोड़ें कहिए।',sPhone:v=>'आपका नंबर '+v+' है।',skip:/छोड़|नहीं|skip|रहने/i,
  ready:'आपका आवेदन तैयार है।',listen:'सुन रहा हूँ... Listening',think:'सोच रहा हूँ... Thinking',
  yes:/हाँ|हां|जी|सही|ठीक|\byes\b|yeah|\bok\b/i,no:/नहीं|नही|गलत|ग़लत|\bno\b|nope/i,
  you:t=>t.replace(/हमारे/g,'आपके').replace(/हमारी/g,'आपकी').replace(/हमारा/g,'आपका').replace(/मेरे/g,'आपके').replace(/मेरी/g,'आपकी').replace(/मेरा/g,'आपका'),
@@ -168,19 +170,20 @@ hi:{rec:'hi-IN',v:'hi',ai:'Hindi',
   [/बिजली|करंट|current|eb|light/,'विद्युत विभाग सहायक अभियंता','बिजली सुविधा से संबंधित आवेदन'],
   [/सड़क|सड़के|रोड|road/,'लोक निर्माण / पंचायत अधिकारी','सड़क सुविधा से संबंधित आवेदन']],
  def:['संबंधित विभाग अधिकारी','शिकायत आवेदन'],
- body:(p,s,n,pl)=>'सविनय निवेदन है कि मैं, '+n+', '+pl+' में निवासरत हूँ। आपका ध्यान अपने क्षेत्र की एक गंभीर समस्या की ओर आकर्षित करने के लिए मैं यह आवेदन प्रस्तुत कर रहा/रही हूँ।\n\nहमारे क्षेत्र में निम्नलिखित समस्या बनी हुई है (अवधि: '+s+'):\n\n"'+p+'"\n\nइस समस्या के कारण हमें दैनिक जीवन में अत्यधिक कठिनाई और असुविधा का सामना करना पड़ रहा है।\n\nअतः आपसे विनम्र अनुरोध है कि कृपया इस विषय पर तत्काल ध्यान देकर समस्या का शीघ्र समाधान कराएँ तथा की गई कार्रवाई से मुझे अवगत कराएँ। इस सहयोग के लिए मैं आपका अत्यंत आभारी हूँ।',
- letter:(n,pl,d,dt,b)=>'प्रेषक:\n'+n+'\n'+pl+'\n\nसेवा में,\n'+d[0]+',\n'+pl+'।\n\nआदरणीय महोदय / महोदया,\n\nविषय: '+d[1]+'\n\n'+b+'\n\nधन्यवाद।\n\nस्थान: '+pl+'\nदिनांक: '+dt+'\n\nभवदीय,\n'+n},
+ body:(p,n,pl)=>'सविनय निवेदन है कि मैं, '+n+', '+pl+' में निवासरत हूँ। आपका ध्यान निम्नलिखित समस्या की ओर आकर्षित करने हेतु यह आवेदन प्रस्तुत किया जा रहा है: '+p+'।\n\nइस समस्या के कारण हमें दैनिक जीवन में अत्यधिक कठिनाई और असुविधा का सामना करना पड़ रहा है और यह अभी तक हल नहीं हुई है। अतः आपसे विनम्र अनुरोध है कि कृपया इस विषय पर तत्काल ध्यान देकर समस्या का शीघ्र समाधान कराएँ तथा की गई कार्रवाई से मुझे अवगत कराएँ।',
+ letter:(n,pl,d,dt,b,ph)=>'प्रेषक:\n'+n+'\n'+pl+(ph?'\nमोबाइल: '+ph:'')+'\n\nसेवा में,\n'+d[0]+',\n'+pl+'।\n\nआदरणीय महोदय / महोदया,\n\nविषय: '+d[1]+'\n\n'+b+'\n\nधन्यवाद,\nभवदीय,\n'+n+'\nस्थान: '+pl+'\nदिनांक: '+dt},
 
 en:{rec:'en-IN',v:'en',ai:'English',
  ui:{langLabel:'Select the language for your petition',tag:'Speak · Petition ready',d1:'Problem',d2:'Confirm',d3:'Details',d4:'Petition',
-  h1:'Tap below to start, then say your problem',start:'🎤 Start',ph1:'Your problem...',next:'Next ➜',
-  yes:'👍 Yes',no:'👎 No',h3:'A few details',phName:'Name',phPlace:'Village or street',phSince:'Since when',
+  h1:'Tap below to start, then say your problem and for how many days',start:'🎤 Start',ph1:'Your problem and for how many days...',next:'Next ➜',
+  yes:'👍 Yes',no:'👎 No',h3:'A few details',phName:'Name',phPlace:'Village or street',phPhone:'Mobile number (optional)',
   make:'✍️ Write petition',print:'📄 Save as PDF',again:'🔄 New'},
- hello:'Hello. Please tell me your problem.',again:'Please say it again. ',ynAgain:'Please say yes or no.',
+ hello:'Hello. Please tell me your problem and for how many days it has been going on.',again:'Please say it again. ',ynAgain:'Please say yes or no.',
  fail:'I could not hear you clearly. Please type.',ok:'Is that correct?',prob:e=>'Your problem: '+e+'.',
  qName:'What is your name?',sName:v=>'Your name is '+v+'.',
  qPlace:'What is your village or street name?',sPlace:v=>'Your place is '+v+'.',
  qSince:'Since when has this problem existed?',sSince:v=>'The duration is '+v+'.',
+ qPhone:'Please say your mobile number, digit by digit. Say skip if you do not want to give it.',sPhone:v=>'Your number is '+v+'.',skip:/skip|\bno\b|don't|do not/i,
  ready:'Your petition is ready.',listen:'Listening...',think:'Thinking...',
  yes:/\byes\b|yeah|yep|correct|right|\bok\b|okay|sure/i,no:/\bno\b|\bnot\b|nope|wrong|incorrect/i,
  you:t=>t.replace(/\bour\b/gi,'your').replace(/\bwe\b/gi,'you').replace(/\bus\b/gi,'you'),
@@ -190,8 +193,8 @@ en:{rec:'en-IN',v:'en',ai:'English',
   [/electric|power|current|light|\beb\b/,'Electricity Board Assistant Engineer','Petition regarding electricity supply'],
   [/road|street light/,'Highways / Panchayat Officer','Petition regarding road facilities']],
  def:['Concerned Department Officer','Complaint petition'],
- body:(p,s,n,pl)=>'I, '+n+', a resident of '+pl+', most respectfully submit this petition to bring the following matter to your kind attention.\n\nThe following problem has persisted in our area (duration: '+s+'):\n\n"'+p+'"\n\nThis situation is causing us great inconvenience and hardship in our daily lives, and it remains unresolved.\n\nI therefore earnestly request you to kindly look into the matter at the earliest, take the necessary action to resolve it, and inform me of the action taken. I shall be highly obliged for your kind help and prompt attention.',
- letter:(n,pl,d,dt,b)=>'From:\n'+n+'\n'+pl+'\n\nTo:\nThe '+d[0]+',\n'+pl+'.\n\nRespected Sir / Madam,\n\nSubject: '+d[1]+'\n\n'+b+'\n\nThank you.\n\nPlace: '+pl+'\nDate: '+dt+'\n\nYours faithfully,\n'+n}
+ body:(p,n,pl)=>'I, '+n+', a resident of '+pl+', most respectfully submit this petition to bring the following problem to your kind attention: '+p+'.\n\nThis situation is causing us great inconvenience and hardship in our daily lives, and it remains unresolved. I therefore earnestly request you to kindly look into the matter at the earliest, take the necessary action to resolve it, and inform me of the action taken.',
+ letter:(n,pl,d,dt,b,ph)=>'From:\n'+n+'\n'+pl+(ph?'\nMobile: '+ph:'')+'\n\nTo:\nThe '+d[0]+',\n'+pl+'.\n\nRespected Sir / Madam,\n\nSubject: '+d[1]+'\n\n'+b+'\n\nThanking you,\nYours faithfully,\n'+n+'\nPlace: '+pl+'\nDate: '+dt}
 };
 
 function loadLang(){try{const l=localStorage.getItem('kural_lang');if(l&&LANGS[l])return l;}catch(e){}return 'ta';}
@@ -283,7 +286,7 @@ function listenP(){
 function listen(btn,field){
   runId++;
   speechSynthesis.cancel();
-  listenP().then(r=>{if(r.text.trim())field.value=r.text.trim();});
+  listenP().then(r=>{if(r.text.trim())field.value=(field.id==='phone'?phoneFrom(r.text):r.text.trim());});
 }
 
 const isNo=t=>L().no.test(t);
@@ -333,18 +336,49 @@ function dept(t){
   return L().def;
 }
 function toYou(t){return L().you(t.replace(/[.?!।\s]+$/,''));}
+const DW={zero:0,oh:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,
+'शून्य':0,'एक':1,'दो':2,'तीन':3,'चार':4,'पांच':5,'पाँच':5,'छह':6,'छः':6,'छे':6,'सात':7,'आठ':8,'नौ':9,
+'பூஜ்யம்':0,'பூஜ்ஜியம்':0,'ஒன்று':1,'ஒண்ணு':1,'இரண்டு':2,'ரெண்டு':2,'மூன்று':3,'மூணு':3,'நான்கு':4,'நாலு':4,'ஐந்து':5,'அஞ்சு':5,'ஆறு':6,'ஏழு':7,'எட்டு':8,'ஒன்பது':9,'ஒம்பது':9};
+function uniDigits(t){return t.replace(/\p{Nd}/gu,ch=>{const c=ch.codePointAt(0);if(c>=0x966&&c<=0x96F)return c-0x966;if(c>=0xBE6&&c<=0xBEF)return c-0xBE6;return ch;});}
+function phoneFrom(t){
+  let out='';
+  for(const w of uniDigits(t.toLowerCase()).split(/[\s,.\-]+/)){
+    if(Object.prototype.hasOwnProperty.call(DW,w))out+=DW[w];
+    else out+=w.replace(/\D/g,'');
+  }
+  return out;
+}
+function validPhone(d){
+  if(d.length===12&&d.startsWith('91'))d=d.slice(2);
+  if(d.length===11&&d.startsWith('0'))d=d.slice(1);
+  return d.length===10?d:'';
+}
 const clean=s=>s.replace(/[.।\s]+$/,'');
+const ENW={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+const HNW={'एक':1,'दो':2,'तीन':3,'चार':4,'पांच':5,'पाँच':5,'छह':6,'छः':6,'छे':6,'सात':7,'आठ':8,'नौ':9,'दस':10,'ग्यारह':11,'बारह':12,'तेरह':13,'चौदह':14,'पंद्रह':15,'पन्द्रह':15,'सोलह':16,'सत्रह':17,'अठारह':18,'उन्नीस':19,'बीस':20,'तीस':30,'चालीस':40,'पचास':50};
+const TNW={'ஒரு':1,'ஒன்று':1,'ஒண்ணு':1,'இரண்டு':2,'ரெண்டு':2,'மூன்று':3,'மூணு':3,'நான்கு':4,'நாலு':4,'ஐந்து':5,'அஞ்சு':5,'ஆறு':6,'ஏழு':7,'எட்டு':8,'ஒன்பது':9,'ஒம்பது':9,'பத்து':10,'பதினைந்து':15,'பதினஞ்சு':15,'இருபது':20,'முப்பது':30};
+function numWords(t){
+  const ew=Object.keys(ENW).concat('hundred').join('|');
+  t=t.replace(new RegExp('\\b((?:'+ew+')(?:[\\s-]+(?:'+ew+'))*)(?=\\s+(?:days?|weeks?|months?|years?)\\b)','gi'),m=>{
+    let tot=0;for(const w of m.toLowerCase().split(/[\s-]+/)){if(w==='hundred')tot=(tot||1)*100;else tot+=ENW[w];}return String(tot);
+  });
+  t=t.replace(new RegExp('(^|\\s)('+Object.keys(HNW).join('|')+')(?=\\s+(?:दिन|हफ्त|हफ़्त|सप्ताह|महीन|साल|वर्ष))','gu'),(m,a,w)=>a+HNW[w]);
+  t=t.replace(new RegExp('(^|\\s)('+Object.keys(TNW).join('|')+')(?=\\s+(?:நாள்|நாளா|நாட்|வார|மாத|மாச|வருட|வருஷ|ஆண்டு))','gu'),(m,a,w)=>a+TNW[w]);
+  return t;
+}
+const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const cap=s=>s.replace(/(^|[\s\-])(\p{Ll})/gu,(m,a,b)=>a+b.toUpperCase());
 
-async function aiBody(problem,name,place,since){
+async function aiBody(problem,name,place){
   const key=getKey();
   if(!key)return null;
   const g=L().ai;
   const prompt=
 'You write formal petitions for people in India who cannot write formal '+g+'.\n'+
 'The speaker said this in casual spoken '+g+' (it may have speech-recognition mistakes):\n"'+problem+'"\n'+
-'Name: '+name+'\nPlace: '+place+'\nDuration: '+since+'\n\n'+
-'Write ONLY the body of the petition in formal written '+g+', in first person plural or singular as fits, '+(cur==='ta'?'3 to 4 sentences. ':'in 3 short paragraphs (about 6 to 8 sentences in total): begin by respectfully introducing the petitioner by name and place of residence, then describe the problem and how long it has lasted, then the difficulty it causes, and end with a polite request for prompt action and to be informed of the action taken. ')+
-'Describe the problem, how long it has lasted, the difficulty it causes, and politely request quick action. '+
+'Name: '+name+'\nPlace: '+place+'\n\n'+
+'Write ONLY the body of the petition in formal written '+g+', in first person plural or singular as fits, '+(cur==='ta'?'3 to 4 sentences. ':'in 2 short paragraphs (about 4 to 5 sentences in total): the first respectfully introduces the petitioner by name and place of residence and states the problem; the second describes the difficulty it causes and politely requests prompt action and to be informed of the action taken. ')+
+'Describe the problem as stated, the difficulty it causes, and politely request quick action. Do not mention a duration unless the speaker said it. '+
 'Do not add a greeting, subject line, closing or signature. Do not invent any facts, numbers or names that are not given. '+
 'Output plain '+g+' text only, no markdown.';
   for(const m of MODELS){
@@ -368,18 +402,18 @@ async function aiBody(problem,name,place,since){
 }
 
 async function makePetition(){
-  const name=clean($('name').value.trim()),place=clean($('place').value.trim()),since=clean($('since').value.trim());
-  if(!name||!place||!since){$('status').textContent='Please fill all three.';return;}
-  const problem=$('problem').value.trim();
+  const name=cap(clean($('name').value.trim())),place=cap(clean($('place').value.trim())),phone=$('phone').value.replace(/\D/g,'');
+  if(!name||!place){$('status').textContent='Please fill name and place.';return;}
+  const problem=cap1(clean(numWords($('problem').value.trim())));
   const d=dept(problem);
   const date=new Date().toLocaleDateString(L().rec);
   const btn=$('make');
   btn.disabled=true;
   $('status').textContent=L().think;
-  const ai=await aiBody(problem,name,place,since);
+  const ai=await aiBody(problem,name,place);
   btn.disabled=false;
-  const body=ai||L().body(problem,since,name,place);
-  $('letter').textContent=L().letter(name,place,d,date,body);
+  const body=ai||L().body(problem,name,place);
+  $('letter').textContent=L().letter(name,place,d,date,body,phone);
   show(4);
   $('status').textContent=ai?'AI wording used':'Basic template used (no AI key or AI unavailable)';
   speakP(L().ready);
@@ -415,15 +449,38 @@ async function askConfirmed(prompt,say,input,id){
   }
   return null;
 }
+async function askPhone(id){
+  const inp=$('phone');
+  document.querySelectorAll('input,textarea').forEach(x=>x.classList.remove('active'));
+  inp.classList.add('active');
+  for(let k=0;k<2;k++){
+    if(id!==runId)return;
+    await speakP(k===0?L().qPhone:L().again+L().qPhone);
+    if(id!==runId)return;
+    const r=await listenP();
+    if(id!==runId)return;
+    if(r.err==='not-allowed'||r.err==='service-not-allowed')break;
+    if(L().skip.test(r.text))break;
+    const d=validPhone(phoneFrom(r.text));
+    if(!d)continue;
+    inp.value=d;
+    const yn=await askYesNo(L().sPhone(d.split('').join(' '))+' '+L().ok,id);
+    if(id!==runId)return;
+    if(yn===true)return;
+    inp.value='';
+    if(yn===null)break;
+  }
+  if(id===runId)inp.value='';
+}
 async function detailsFlow(id){
   show(3);
-  $('name').value='';$('place').value='';$('since').value='';
+  $('name').value='';$('place').value='';$('phone').value='';
   const n=await askConfirmed(L().qName,L().sName,$('name'),id);
   if(!n)return;
   const p=await askConfirmed(L().qPlace,L().sPlace,$('place'),id);
   if(!p)return;
-  const s=await askConfirmed(L().qSince,L().sSince,$('since'),id);
-  if(!s)return;
+  await askPhone(id);
+  if(id!==runId)return;
   makePetition();
 }
 
