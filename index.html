@@ -61,6 +61,10 @@ details button{font-size:15px;padding:9px 18px;box-shadow:none}
     <option value="en">English</option>
   </select>
 </div>
+<div class="lang">
+  <label for="state" data-t="stateLabel"></label>
+  <select id="state"></select>
+</div>
 <header>
   <div class="logo">🗣️</div>
   <h1>குரல் · Kural</h1>
@@ -128,7 +132,7 @@ let curRec=null;
 // ---- languages: Tamil (default), Hindi, English ----
 const LANGS={
 ta:{rec:'ta-IN',v:'ta',ai:'Tamil',
- ui:{langLabel:'உங்கள் மனு எந்த மொழியில் வேண்டும்? மொழியைத் தேர்ந்தெடுக்கவும்',tag:'பேசுங்கள் · மனு தயார்',d1:'பிரச்சனை',d2:'உறுதி',d3:'விவரம்',d4:'மனு',
+ ui:{langLabel:'உங்கள் மனு எந்த மொழியில் வேண்டும்? மொழியைத் தேர்ந்தெடுக்கவும்',stateLabel:'உங்கள் மாநிலம் (முகவரியில் சேர்க்கப்படும்)',tag:'பேசுங்கள் · மனு தயார்',d1:'பிரச்சனை',d2:'உறுதி',d3:'விவரம்',d4:'மனு',
   h1:'தொடங்க கீழே தொடவும், பிறகு உங்கள் பிரச்சனையையும் எத்தனை நாளாக என்பதையும் சொல்லுங்கள்',start:'🎤 தொடங்கு · Start',ph1:'உங்கள் பிரச்சனை, எத்தனை நாளாக...',next:'அடுத்து · Next ➜',
   yes:'👍 ஆமாம் · Yes',no:'👎 இல்லை · No',h3:'சில விவரங்கள்',phName:'பெயர் · Name',phPlace:'ஊர் / தெரு · Village or street',phPhone:'கைபேசி எண் (விருப்பம்) · Mobile (optional)',
   make:'✍️ மனு எழுது · Write petition',print:'📄 PDF சேமி · Save as PDF',again:'🔄 புதியது · New'},
@@ -147,11 +151,11 @@ ta:{rec:'ta-IN',v:'ta',ai:'Tamil',
   [/மின்|கரண்ட்|current|eb|light/,'மின்வாரிய உதவி செயற்பொறியாளர்','மின் வசதி தொடர்பான கோரிக்கை மனு'],
   [/சாலை|ரோடு|road/,'நெடுஞ்சாலை / ஊராட்சி அலுவலர்','சாலை வசதி தொடர்பான கோரிக்கை மனு']],
  def:['சம்பந்தப்பட்ட துறை அலுவலர்','புகார் மனு'],
- body:(p,n,pl)=>'மேற்கண்ட பொருள் குறித்து, எங்கள் பகுதியில் பின்வரும் பிரச்சனை நீடித்து வருகிறது என்று தங்களுக்குப் பணிவுடன் தெரிவித்துக் கொள்கிறேன்: '+p+'.\n\nஇதனால் நாங்கள் மிகவும் சிரமப்படுகிறோம். எனவே, இப்பிரச்சனையை விரைந்து தீர்த்து வைக்குமாறு தங்களை அன்புடன் கேட்டுக்கொள்கிறேன்.',
- letter:(n,pl,d,dt,b,ph)=>'அனுப்புநர்:\n'+n+'\n'+pl+(ph?'\nகைபேசி: '+ph:'')+'\n\nபெறுநர்:\n'+d[0]+' அவர்கள்,\n'+pl+'.\n\nஐயா / அம்மா,\n\nபொருள்: '+d[1]+'\n\n'+b+'\n\nநன்றி.\nஇப்படிக்கு,\n'+n+'\nஇடம்: '+pl+'\nநாள்: '+dt},
+ body:(p,n,pl)=>'மேற்கண்ட பொருள் குறித்து, எங்கள் பகுதியில் பின்வரும் பிரச்சனை நீடித்து வருகிறது என்று தங்களுக்குப் பணிவுடன் தெரிவித்துக் கொள்கிறேன்:\n'+p+'.\n\nஇதனால் நாங்கள் மிகவும் சிரமப்படுகிறோம். எனவே, இப்பிரச்சனையை விரைந்து தீர்த்து வைக்குமாறு தங்களை அன்புடன் கேட்டுக்கொள்கிறேன்.',
+ letter:(n,pl,d,dt,b,ph)=>'அனுப்புநர்:\n'+n+'\n'+pl+(ph?'\nகைபேசி: '+ph:'')+'\n\nநாள்: '+dt+'\n\nபெறுநர்:\n'+d[0]+' அவர்கள்,\n'+pl+'.\n\nஐயா / அம்மா,\n\nபொருள்: '+d[1]+'\n\n'+b+'\n\nநன்றி.\nஇப்படிக்கு,\n'+n+'\nஇடம்: '+pl},
 
 hi:{rec:'hi-IN',v:'hi',ai:'Hindi',
- ui:{langLabel:'आपका आवेदन किस भाषा में चाहिए? भाषा चुनें',tag:'बोलिए · आवेदन तैयार',d1:'समस्या',d2:'पुष्टि',d3:'विवरण',d4:'आवेदन',
+ ui:{langLabel:'आपका आवेदन किस भाषा में चाहिए? भाषा चुनें',stateLabel:'आपका राज्य (पते में जोड़ा जाएगा)',tag:'बोलिए · आवेदन तैयार',d1:'समस्या',d2:'पुष्टि',d3:'विवरण',d4:'आवेदन',
   h1:'शुरू करने के लिए नीचे दबाइए, फिर अपनी समस्या और कितने दिनों से है, बताइए',start:'🎤 शुरू करें · Start',ph1:'आपकी समस्या, कितने दिनों से...',next:'आगे · Next ➜',
   yes:'👍 हाँ · Yes',no:'👎 नहीं · No',h3:'कुछ विवरण',phName:'नाम · Name',phPlace:'गाँव / गली · Village or street',phPhone:'मोबाइल नंबर (वैकल्पिक) · Mobile (optional)',
   make:'✍️ आवेदन लिखें · Write petition',print:'📄 PDF सहेजें · Save as PDF',again:'🔄 नया · New'},
@@ -170,11 +174,11 @@ hi:{rec:'hi-IN',v:'hi',ai:'Hindi',
   [/बिजली|करंट|current|eb|light/,'विद्युत विभाग सहायक अभियंता','बिजली सुविधा से संबंधित आवेदन'],
   [/सड़क|सड़के|रोड|road/,'लोक निर्माण / पंचायत अधिकारी','सड़क सुविधा से संबंधित आवेदन']],
  def:['संबंधित विभाग अधिकारी','शिकायत आवेदन'],
- body:(p,n,pl)=>'सविनय निवेदन है कि मैं, '+n+', '+pl+' में निवासरत हूँ। आपका ध्यान निम्नलिखित समस्या की ओर आकर्षित करने हेतु यह आवेदन प्रस्तुत किया जा रहा है: '+p+'।\n\nइस समस्या के कारण हमें दैनिक जीवन में अत्यधिक कठिनाई और असुविधा का सामना करना पड़ रहा है और यह अभी तक हल नहीं हुई है। अतः आपसे विनम्र अनुरोध है कि कृपया इस विषय पर तत्काल ध्यान देकर समस्या का शीघ्र समाधान कराएँ तथा की गई कार्रवाई से मुझे अवगत कराएँ।',
- letter:(n,pl,d,dt,b,ph)=>'प्रेषक:\n'+n+'\n'+pl+(ph?'\nमोबाइल: '+ph:'')+'\n\nसेवा में,\n'+d[0]+',\n'+pl+'।\n\nआदरणीय महोदय / महोदया,\n\nविषय: '+d[1]+'\n\n'+b+'\n\nधन्यवाद,\nभवदीय,\n'+n+'\nस्थान: '+pl+'\nदिनांक: '+dt},
+ body:(p,n,pl)=>'सविनय निवेदन है कि मैं, '+n+', '+pl+' में निवासरत हूँ। आपका ध्यान निम्नलिखित समस्या की ओर आकर्षित करने हेतु यह आवेदन प्रस्तुत किया जा रहा है:\n'+p+'।\n\nइस समस्या के कारण हमें दैनिक जीवन में अत्यधिक कठिनाई और असुविधा का सामना करना पड़ रहा है और यह अभी तक हल नहीं हुई है। अतः आपसे विनम्र अनुरोध है कि कृपया इस विषय पर तत्काल ध्यान देकर समस्या का शीघ्र समाधान कराएँ तथा की गई कार्रवाई से मुझे अवगत कराएँ।',
+ letter:(n,pl,d,dt,b,ph)=>'प्रेषक:\n'+n+'\n'+pl+(ph?'\nमोबाइल: '+ph:'')+'\n\nदिनांक: '+dt+'\n\nसेवा में,\n'+d[0]+',\n'+pl+'।\n\nआदरणीय महोदय / महोदया,\n\nविषय: '+d[1]+'\n\n'+b+'\n\nधन्यवाद,\nभवदीय,\n'+n+'\nस्थान: '+pl},
 
 en:{rec:'en-IN',v:'en',ai:'English',
- ui:{langLabel:'Select the language for your petition',tag:'Speak · Petition ready',d1:'Problem',d2:'Confirm',d3:'Details',d4:'Petition',
+ ui:{langLabel:'Select the language for your petition',stateLabel:'Your state (added to the address)',tag:'Speak · Petition ready',d1:'Problem',d2:'Confirm',d3:'Details',d4:'Petition',
   h1:'Tap below to start, then say your problem and for how many days',start:'🎤 Start',ph1:'Your problem and for how many days...',next:'Next ➜',
   yes:'👍 Yes',no:'👎 No',h3:'A few details',phName:'Name',phPlace:'Village or street',phPhone:'Mobile number (optional)',
   make:'✍️ Write petition',print:'📄 Save as PDF',again:'🔄 New'},
@@ -193,10 +197,29 @@ en:{rec:'en-IN',v:'en',ai:'English',
   [/electric|power|current|light|\beb\b/,'Electricity Board Assistant Engineer','Petition regarding electricity supply'],
   [/road|street light/,'Highways / Panchayat Officer','Petition regarding road facilities']],
  def:['Concerned Department Officer','Complaint petition'],
- body:(p,n,pl)=>'I, '+n+', a resident of '+pl+', most respectfully submit this petition to bring the following problem to your kind attention: '+p+'.\n\nThis situation is causing us great inconvenience and hardship in our daily lives, and it remains unresolved. I therefore earnestly request you to kindly look into the matter at the earliest, take the necessary action to resolve it, and inform me of the action taken.',
- letter:(n,pl,d,dt,b,ph)=>'From:\n'+n+'\n'+pl+(ph?'\nMobile: '+ph:'')+'\n\nTo:\nThe '+d[0]+',\n'+pl+'.\n\nRespected Sir / Madam,\n\nSubject: '+d[1]+'\n\n'+b+'\n\nThanking you,\nYours faithfully,\n'+n+'\nPlace: '+pl+'\nDate: '+dt}
+ body:(p,n,pl)=>'I, '+n+', a resident of '+pl+', most respectfully submit this petition to bring the following problem to your kind attention:\n'+p+'.\n\nThis situation is causing us great inconvenience and hardship in our daily lives, and it remains unresolved. I therefore earnestly request you to kindly look into the matter at the earliest, take the necessary action to resolve it, and inform me of the action taken.',
+ letter:(n,pl,d,dt,b,ph)=>'From:\n'+n+'\n'+pl+(ph?'\nMobile: '+ph:'')+'\n\nDate: '+dt+'\n\nTo:\nThe '+d[0]+',\n'+pl+'.\n\nRespected Sir / Madam,\n\nSubject: '+d[1]+'\n\n'+b+'\n\nThanking you,\nYours faithfully,\n'+n+'\nPlace: '+pl}
 };
 
+const STATES=[
+['Andhra Pradesh','ஆந்திரப் பிரதேசம்','आंध्र प्रदेश'],['Arunachal Pradesh','அருணாசலப் பிரதேசம்','अरुणाचल प्रदेश'],['Assam','அசாம்','असम'],['Bihar','பீகார்','बिहार'],
+['Chhattisgarh','சத்தீஸ்கர்','छत्तीसगढ़'],['Goa','கோவா','गोवा'],['Gujarat','குஜராத்','गुजरात'],['Haryana','ஹரியானா','हरियाणा'],
+['Himachal Pradesh','இமாச்சலப் பிரதேசம்','हिमाचल प्रदेश'],['Jharkhand','ஜார்க்கண்ட்','झारखंड'],['Karnataka','கர்நாடகா','कर्नाटक'],['Kerala','கேரளா','केरल'],
+['Madhya Pradesh','மத்தியப் பிரதேசம்','मध्य प्रदेश'],['Maharashtra','மகாராஷ்டிரா','महाराष्ट्र'],['Manipur','மணிப்பூர்','मणिपुर'],['Meghalaya','மேகாலயா','मेघालय'],
+['Mizoram','மிசோரம்','मिज़ोरम'],['Nagaland','நாகாலாந்து','नगालैंड'],['Odisha','ஒடிசா','ओडिशा'],['Punjab','பஞ்சாப்','पंजाब'],
+['Rajasthan','ராஜஸ்தான்','राजस्थान'],['Sikkim','சிக்கிம்','सिक्किम'],['Tamil Nadu','தமிழ்நாடு','तमिलनाडु'],['Telangana','தெலங்கானா','तेलंगाना'],
+['Tripura','திரிபுரா','त्रिपुरा'],['Uttar Pradesh','உத்தரப் பிரதேசம்','उत्तर प्रदेश'],['Uttarakhand','உத்தராகண்ட்','उत्तराखंड'],['West Bengal','மேற்கு வங்காளம்','पश्चिम बंगाल'],
+['Andaman and Nicobar Islands','அந்தமான் நிக்கோபார் தீவுகள்','अंडमान और निकोबार द्वीप समूह'],['Chandigarh','சண்டிகர்','चंडीगढ़'],
+['Dadra and Nagar Haveli and Daman and Diu','தாத்ரா நகர் ஹவேலி மற்றும் தமன் தியூ','दादरा और नगर हवेली तथा दमन और दीव'],['Delhi','டெல்லி','दिल्ली'],
+['Jammu and Kashmir','ஜம்மு காஷ்மீர்','जम्मू और कश्मीर'],['Ladakh','லடாக்','लद्दाख'],['Lakshadweep','லட்சத்தீவுகள்','लक्षद्वीप'],['Puducherry','புதுச்சேரி','पुदुचेरी']];
+function loadState(){try{const x=localStorage.getItem('kural_state');if(x&&STATES.some(a=>a[0]===x))return x;}catch(e){}return 'Tamil Nadu';}
+let curState=loadState();
+function fillStates(){
+  const i=cur==='ta'?1:cur==='hi'?2:0,sel=$('state');
+  sel.innerHTML='';
+  STATES.forEach(x=>{const o=document.createElement('option');o.value=x[0];o.textContent=x[i];sel.appendChild(o);});
+  sel.value=curState;
+}
 function loadLang(){try{const l=localStorage.getItem('kural_lang');if(l&&LANGS[l])return l;}catch(e){}return 'ta';}
 let cur=loadLang();
 const L=()=>LANGS[cur];
@@ -205,6 +228,7 @@ function applyLang(){
   document.documentElement.lang=cur;
   document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=L().ui[e.dataset.t];});
   document.querySelectorAll('[data-ph]').forEach(e=>{e.placeholder=L().ui[e.dataset.ph];});
+  fillStates();
 }
 
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();}catch(e){}
@@ -406,14 +430,18 @@ async function makePetition(){
   if(!name||!place){$('status').textContent='Please fill name and place.';return;}
   const problem=cap1(clean(numWords($('problem').value.trim())));
   const d=dept(problem);
+  const st=STATES.find(x=>x[0]===curState)||STATES[22];
+  const pl0=place.toLowerCase();
+  const hasSt=st.some(n=>pl0.includes(n.toLowerCase()));
+  const fullPlace=hasSt?place:place+', '+st[cur==='ta'?1:cur==='hi'?2:0];
   const date=new Date().toLocaleDateString(L().rec);
   const btn=$('make');
   btn.disabled=true;
   $('status').textContent=L().think;
-  const ai=await aiBody(problem,name,place);
+  const ai=await aiBody(problem,name,fullPlace);
   btn.disabled=false;
-  const body=ai||L().body(problem,name,place);
-  $('letter').textContent=L().letter(name,place,d,date,body,phone);
+  const body=ai||L().body(problem,name,fullPlace);
+  $('letter').textContent=L().letter(name,fullPlace,d,date,body,phone);
   show(4);
   $('status').textContent=ai?'AI wording used':'Basic template used (no AI key or AI unavailable)';
   speakP(L().ready);
@@ -493,6 +521,7 @@ $('lang').onchange=()=>{
   applyLang();
   show(1);
 };
+$('state').onchange=()=>{curState=$('state').value;try{localStorage.setItem('kural_state',curState)}catch(e){}};
 $('m1').onclick=voiceFlow;
 document.querySelectorAll('.mic2').forEach(b=>{
   b.onclick=()=>listen(b,b.previousElementSibling);
