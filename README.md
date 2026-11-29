@@ -1,12 +1,18 @@
 # Kural (குரல்)
 
-A voice-first petition writer for Tamil Nadu. A person speaks their problem in Tamil, and Kural turns it into a formal petition they can download, with no typing needed.
+A voice-first petition writer for Tamil Nadu. A person speaks their problem in Tamil, confirms it, and Kural writes a formal Tamil petition they can save as PDF.
 
-## Who it's for
-Older people and first-generation literates in villages and small towns who can't write formal Tamil.
+## Run
+1. Install Docker.
+2. Run: docker compose up
+3. Open http://localhost:8080 in Chrome and allow the microphone.
 
-## How to run
-Open the live link in Chrome and allow the microphone. No API key is needed for the basic flow.
+## Keys and environment variables
+None required. Without a key, Kural builds the petition from a fixed Tamil template.
+Optional: paste a free Gemini API key into the "AI key" box on the page to get AI-written formal Tamil. The key stays in your browser and is never stored in this repo.
+
+## Live link
+PASTE-YOUR-LINK-HERE
 
 ## Team
 Tech fusion
