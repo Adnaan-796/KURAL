@@ -134,7 +134,7 @@ const LANGS={
 ta:{rec:'ta-IN',v:'ta',ai:'Tamil',
  ui:{langLabel:'உங்கள் மனு எந்த மொழியில் வேண்டும்? மொழியைத் தேர்ந்தெடுக்கவும்',stateLabel:'உங்கள் மாநிலம் (முகவரியில் சேர்க்கப்படும்)',tag:'பேசுங்கள் · மனு தயார்',d1:'பிரச்சனை',d2:'உறுதி',d3:'விவரம்',d4:'மனு',
   h1:'தொடங்க கீழே தொடவும், பிறகு உங்கள் பிரச்சனையையும் எத்தனை நாளாக என்பதையும் சொல்லுங்கள்',start:'🎤 தொடங்கு · Start',ph1:'உங்கள் பிரச்சனை, எத்தனை நாளாக...',next:'அடுத்து · Next ➜',
-  yes:'👍 ஆமாம் · Yes',no:'👎 இல்லை · No',h3:'சில விவரங்கள்',phName:'பெயர் · Name',phPlace:'ஊர் / தெரு · Village or street',phPhone:'கைபேசி எண் (விருப்பம்) · Mobile (optional)',
+  yes:'👍 ஆமாம் · Yes',no:'👎 இல்லை · No',h3:'சில விவரங்கள்',phName:'பெயர் · Name',phPlace:'ஊர் / தெரு · Village or street',phPhone:'கைபேசி எண் · Mobile',
   make:'✍️ மனு எழுது · Write petition',print:'📄 PDF சேமி · Save as PDF',again:'🔄 புதியது · New'},
  hello:'வணக்கம். உங்கள் பிரச்சனையையும், எத்தனை நாளாக இருக்கிறது என்பதையும் சொல்லுங்கள்.',again:'மறுபடியும் சொல்லுங்கள். ',ynAgain:'ஆமாம் அல்லது இல்லை என்று சொல்லுங்கள்.',
  fail:'சரியாகக் கேட்கவில்லை. தயவுசெய்து எழுதுங்கள்.',ok:'சரியா?',prob:e=>'உங்கள் பிரச்சனை: '+e+'.',
@@ -157,7 +157,7 @@ ta:{rec:'ta-IN',v:'ta',ai:'Tamil',
 hi:{rec:'hi-IN',v:'hi',ai:'Hindi',
  ui:{langLabel:'आपका आवेदन किस भाषा में चाहिए? भाषा चुनें',stateLabel:'आपका राज्य (पते में जोड़ा जाएगा)',tag:'बोलिए · आवेदन तैयार',d1:'समस्या',d2:'पुष्टि',d3:'विवरण',d4:'आवेदन',
   h1:'शुरू करने के लिए नीचे दबाइए, फिर अपनी समस्या और कितने दिनों से है, बताइए',start:'🎤 शुरू करें · Start',ph1:'आपकी समस्या, कितने दिनों से...',next:'आगे · Next ➜',
-  yes:'👍 हाँ · Yes',no:'👎 नहीं · No',h3:'कुछ विवरण',phName:'नाम · Name',phPlace:'गाँव / गली · Village or street',phPhone:'मोबाइल नंबर (वैकल्पिक) · Mobile (optional)',
+  yes:'👍 हाँ · Yes',no:'👎 नहीं · No',h3:'कुछ विवरण',phName:'नाम · Name',phPlace:'गाँव / गली · Village or street',phPhone:'मोबाइल नंबर · Mobile',
   make:'✍️ आवेदन लिखें · Write petition',print:'📄 PDF सहेजें · Save as PDF',again:'🔄 नया · New'},
  hello:'नमस्ते। अपनी समस्या और वह कितने दिनों से है, बताइए।',again:'कृपया फिर से बताइए। ',ynAgain:'कृपया हाँ या नहीं कहिए।',
  fail:'ठीक से सुनाई नहीं दिया। कृपया लिखिए।',ok:'क्या यह सही है?',prob:e=>'आपकी समस्या: '+e+'।',
@@ -190,7 +190,7 @@ en:{rec:'en-IN',v:'en',ai:'English',
  qPhone:'Please say your mobile number, digit by digit. Say skip if you do not want to give it.',sPhone:v=>'Your number is '+v+'.',skip:/skip|\bno\b|don't|do not/i,
  ready:'Your petition is ready.',listen:'Listening...',think:'Thinking...',
  yes:/\byes\b|yeah|yep|correct|right|\bok\b|okay|sure/i,no:/\bno\b|\bnot\b|nope|wrong|incorrect/i,
- you:t=>t.replace(/\bour\b/gi,'your').replace(/\bwe\b/gi,'you').replace(/\bus\b/gi,'you'),
+ you:t=>t.replace(/\bour\b/gi,'your').replace(/\bwe\b/gi,'you').replace(/\bus\b/gi,'you').replace(/\bmy\b/gi,'your').replace(/\bI\b/g,'you'),
  dept:[[/water/,'Drinking Water Board Officer','Petition regarding drinking water supply'],
   [/ration|card/,'Taluk Supply Officer','Petition regarding ration card'],
   [/pension/,'District Social Welfare Officer','Petition regarding pension'],
@@ -426,7 +426,7 @@ async function aiBody(problem,name,place){
 }
 
 async function makePetition(){
-  const name=cap(clean($('name').value.trim())),place=cap(clean($('place').value.trim())),phone=$('phone').value.replace(/\D/g,'');
+  const name=cap(clean($('name').value.trim())),place=cap(clean($('place').value.trim())),phone=validPhone($('phone').value.replace(/\D/g,''));
   if(!name||!place){$('status').textContent='Please fill name and place.';return;}
   const problem=cap1(clean(numWords($('problem').value.trim())));
   const d=dept(problem);
